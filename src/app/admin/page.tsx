@@ -28,7 +28,7 @@ export default async function Cockpit() {
     const late = until < today;
     return (
       <span className={`pill ${late ? "changes" : "approved"}`}>
-        {late ? "Échu" : "Payé"} jusqu’au {new Date(until + "T12:00:00Z").toLocaleDateString("fr-FR", { timeZone: "UTC" })}
+        {late ? "Échu depuis le" : "Payé jusqu’au"} {new Date(until + "T12:00:00Z").toLocaleDateString("fr-FR", { timeZone: "UTC" })}
       </span>
     );
   };
@@ -56,7 +56,7 @@ export default async function Cockpit() {
                 <tr key={x.id}>
                   <td><strong>{x.name}</strong><div className="muted small">{x.city}</div></td>
                   <td>{VOCAB[x.type].label}</td>
-                  <td>{x.plan}</td>
+                  <td>{{ founding: "Fondateur 89 €", starter: "Starter", essentiel: "Essentiel", full: "Full" }[x.plan]}</td>
                   <td>{n(x.id)}</td>
                   <td>{n(x.id, "pending")}</td>
                   <td>{n(x.id, "changes") > 0 ? <span className="pill changes">{n(x.id, "changes")}</span> : 0}</td>
@@ -68,7 +68,7 @@ export default async function Cockpit() {
           </table>
         </div>
 
-        <div className="grid2" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))" }}>
+        <div className="grid2" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", alignItems: "start" }}>
           <form action={createBusiness} className="card stack">
             <h2>Nouveau client</h2>
             <label>Nom<input name="name" required /></label>
