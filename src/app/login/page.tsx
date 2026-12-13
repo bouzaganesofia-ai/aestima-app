@@ -32,7 +32,15 @@ export default async function Login({ searchParams }: PageProps<"/login">) {
           {error ? <p className="notice" role="alert">{t.loginError}</p> : null}
           <button className="btn pearl" type="submit">{t.signIn}</button>
         </form>
-        {demoMode ? <p className="notice small">{t.loginDemo}</p> : null}
+        {demoMode ? (
+          <div className="card stack">
+            <p className="small muted">{t.loginDemo}</p>
+            <div className="two">
+              <form action={signIn}><input type="hidden" name="email" value="salon@demo.fr" /><button className="btn ghost sm" style={{ width: "100%" }}>{t.demoSalon}</button></form>
+              <form action={signIn}><input type="hidden" name="email" value="admin@demo.fr" /><button className="btn ghost sm" style={{ width: "100%" }}>{t.demoCockpit}</button></form>
+            </div>
+          </div>
+        ) : null}
         <p className="muted small">{t.loginNoAccount}</p>
       </div>
     </main>

@@ -55,7 +55,7 @@ export default async function Cockpit({ searchParams }: PageProps<"/admin">) {
         {saved ? <p className="notice" role="status">{t.saved}</p> : null}
 
         <div className="kpis card">
-          <div><div className="stat">{totals.clients}</div><div className="muted small">{t.thClient}</div></div>
+          <div><div className="stat">{totals.clients}</div><div className="muted small">{t.clientsKpi}</div></div>
           <div><div className="stat">{totals.toApprove}</div><div className="muted small">{t.thToApprove}</div></div>
           <div className={totals.changes ? "hl" : ""}><div className="stat">{totals.changes}</div><div className="muted small">{t.thChanges}</div></div>
           <div className={totals.late ? "hl" : ""}><div className="stat">{totals.late}</div><div className="muted small">{t.toCollect}</div></div>
