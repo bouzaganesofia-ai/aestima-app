@@ -24,19 +24,3 @@ export type ContentItem = {
   status: ContentStatus;
   owner_feedback: string | null;
 };
-
-// Words that change with the business type (one core, several verticals)
-export const VOCAB: Record<BusinessType, { client: string; service: string; label: string }> = {
-  beauty: { client: "cliente", service: "prestation", label: "Institut de beauté" },
-  barber: { client: "client", service: "coupe", label: "Barbier" },
-  studio: { client: "membre", service: "cours", label: "Studio pilates / yoga" },
-};
-
-export const STATUS_LABEL: Record<ContentStatus, string> = {
-  draft: "Brouillon",
-  pending: "À valider",
-  approved: "Validé",
-  changes: "Modification demandée",
-  scheduled: "Programmé",
-  published: "Publié",
-};

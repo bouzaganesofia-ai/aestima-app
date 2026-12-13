@@ -1,34 +1,36 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { redirect } from "next/navigation";
-import { Brand } from "@/components/Brand";
+import { Header } from "@/components/Header";
 import { OwnerNav } from "@/components/OwnerNav";
 import { SetupNotice } from "@/components/SetupNotice";
-import { connection } from "next/server";
 import { supabaseReady } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/session";
+import { getI18n } from "@/lib/i18n";
 import { dayLabel, monthRange } from "@/lib/dates";
-import { STATUS_LABEL, VOCAB, type Business, type ContentItem } from "@/lib/types";
-import { signOut } from "../login/actions";
+import type { Business, ContentItem } from "@/lib/types";
 import { approveAll, decide } from "./actions";
 
 export default async function OwnerHome({ searchParams }: PageProps<"/app">) {
   await connection();
   if (!supabaseReady) return <SetupNotice />;
   const { supabase, isAdmin } = await requireUser();
+  const { lang, t } = await getI18n();
   const { m } = await searchParams;
-  const month = monthRange(typeof m === "string" ? m : undefined);
+  const month = monthRange(typeof m === "string" ? m : undefined, t.locale);
+  const path = `/app${typeof m === "string" ? `?m=${m}` : ""}`;
 
   const { data: businesses } = await supabase.from("businesses").select("*").order("name");
   const list = (businesses ?? []) as Business[];
+  if (isAdmin && list.length !== 1) redirect("/admin");
   if (list.length === 0) {
-    if (isAdmin) redirect("/admin");
     return (
       <main className="wrap">
-        <p className="muted">Votre espace est en cours de préparation.</p>
+        <Header lang={lang} path={path} signOutLabel={t.signOut} />
+        <p className="card muted">{t.preparing}</p>
       </main>
     );
   }
-  if (isAdmin && list.length > 1) redirect("/admin");
   const biz = list[0];
 
   const { data: rows } = await supabase
@@ -39,81 +41,73 @@ export default async function OwnerHome({ searchParams }: PageProps<"/app">) {
     .lt("publish_on", month.end)
     .order("publish_on")
     .order("publish_at");
-  const items = (rows ?? []) as ContentItem[];
+  const items = ((rows ?? []) as ContentItem[]).filter((i) => i.status !== "draft");
   const pending = items.filter((i) => i.status === "pending");
   const toDecide = items.filter((i) => i.status === "pending" || i.status === "changes");
   const count = (k: ContentItem["kind"]) => items.filter((i) => i.kind === k).length;
+  const cap = month.label.charAt(0).toUpperCase() + month.label.slice(1);
 
   return (
     <main className="wrap">
-      <header className="top">
-        <Brand sub={biz.name} />
-        <form action={signOut}>
-          <button className="btn ghost sm">Sortir</button>
-        </form>
-      </header>
+      <Header sub={biz.name} lang={lang} path={path} signOutLabel={t.signOut} />
 
-      <section className="stack" style={{ gap: 16 }}>
+      <section className="stack" style={{ gap: 18 }}>
         <div>
-          <p className="muted small">{VOCAB[biz.type].label}</p>
-          <h1>
-            Vos contenus <i>{month.label}</i>
-          </h1>
+          <p className="eyebrow">{t.btype[biz.type]}</p>
+          <h1>{t.contentTitle}</h1>
+          <div className="month">
+            <Link href={`/app?m=${month.prev}`} aria-label={t.prevMonth} className="icon-btn">‹</Link>
+            <span className="serif"><i>{cap}</i></span>
+            <Link href={`/app?m=${month.next}`} aria-label={t.nextMonth} className="icon-btn">›</Link>
+          </div>
         </div>
 
-        <div className="card row between">
-          <div><div className="stat">{count("reel")}</div><div className="muted small">reels</div></div>
-          <div><div className="stat">{count("post")}</div><div className="muted small">posts</div></div>
-          <div><div className="stat">{count("story")}</div><div className="muted small">stories</div></div>
-          <div><div className="stat">{pending.length}</div><div className="muted small">à valider</div></div>
+        <div className="card kpis">
+          <div><div className="stat">{count("reel")}</div><div className="muted small">{t.reels}</div></div>
+          <div><div className="stat">{count("post")}</div><div className="muted small">{t.posts}</div></div>
+          <div><div className="stat">{count("story")}</div><div className="muted small">{t.stories}</div></div>
+          <div className="hl"><div className="stat">{pending.length}</div><div className="muted small">{t.toApproveCount}</div></div>
         </div>
 
         {pending.length > 0 ? (
-          <form action={approveAll} className="notice row between">
-            <span>{pending.length} contenu(s) attendent votre validation. Sans réponse sous 48 h, ils sont validés.</span>
+          <form action={approveAll} className="notice row between" style={{ flexWrap: "nowrap", gap: 12 }}>
+            <span className="small">{t.pendingNotice(pending.length)}</span>
             <input type="hidden" name="ids" value={pending.map((p) => p.id).join(",")} />
-            <button className="btn sm">Tout valider</button>
+            <button className="btn sm" style={{ flexShrink: 0 }}>{t.approveAll}</button>
           </form>
         ) : null}
 
-        <nav className="row between small">
-          <Link href={`/app?m=${month.prev}`}>← Mois précédent</Link>
-          <Link href={`/app?m=${month.next}`}>Mois suivant →</Link>
-        </nav>
-
-        {items.length === 0 ? (
-          <p className="card muted">Le plan de ce mois n’est pas encore prêt.</p>
-        ) : null}
+        {items.length === 0 ? <p className="card muted">{t.planNotReady}</p> : null}
 
         {toDecide.length > 0 ? (
           <>
-            <h2>À valider</h2>
+            <h2>{t.toDecide}</h2>
             <div className="rail">
               {toDecide.map((it) => (
                 <article key={it.id} className="card stack rc">
                   <Media it={it} />
                   <div className="row between">
-                    <span className="small muted">{dayLabel(it.publish_on)} · {it.publish_at.slice(0, 5)}</span>
-                    <span className={`pill ${it.status}`}>{STATUS_LABEL[it.status]}</span>
+                    <span className="small muted">{dayLabel(it.publish_on, t.locale)} · {it.publish_at.slice(0, 5)} · {t.kind[it.kind]}</span>
+                    <span className={`pill ${it.status}`}>{t.status[it.status]}</span>
                   </div>
                   <strong>{it.title}</strong>
                   {it.caption ? <p className="muted small">{it.caption}</p> : null}
-                  {it.owner_feedback ? <p className="notice small">Votre demande : {it.owner_feedback}</p> : null}
+                  {it.owner_feedback ? <p className="notice small">{t.yourRequest} {it.owner_feedback}</p> : null}
                   <div className="row">
                     {it.status === "pending" ? (
                       <form action={decide}>
                         <input type="hidden" name="id" value={it.id} />
                         <input type="hidden" name="decision" value="approved" />
-                        <button className="btn pearl sm">✓ Valider</button>
+                        <button className="btn pearl sm">✓ {t.approve}</button>
                       </form>
                     ) : null}
-                    <details style={{ flex: 1 }}>
-                      <summary className="btn ghost sm">{it.status === "changes" ? "Modifier ma demande" : "Modifier"}</summary>
+                    <details className="grow">
+                      <summary className="btn ghost sm">{it.status === "changes" ? t.changeAgain : t.change}</summary>
                       <form action={decide} className="stack" style={{ marginTop: 10 }}>
                         <input type="hidden" name="id" value={it.id} />
                         <input type="hidden" name="decision" value="changes" />
-                        <textarea name="feedback" rows={2} placeholder="Ex. : mettre le prix 45 €, autre photo…" required />
-                        <button className="btn sm">Envoyer</button>
+                        <textarea name="feedback" rows={2} placeholder={t.changePlaceholder} defaultValue={it.owner_feedback ?? ""} required />
+                        <button className="btn sm">{t.send}</button>
                       </form>
                     </details>
                   </div>
@@ -125,33 +119,32 @@ export default async function OwnerHome({ searchParams }: PageProps<"/app">) {
 
         {items.length > 0 ? (
           <>
-            <h2>Le mois en un coup d’œil</h2>
+            <h2>{t.monthGlance}</h2>
             <div className="feed">
               {items.map((it) => (
-                <div key={it.id} className="fi" title={it.title}>
+                <div key={it.id} className="fi" title={`${it.title} · ${t.status[it.status]}`}>
                   <Media it={it} small />
                   <span className="fd">{Number(it.publish_on.slice(8))}</span>
-                  <span className={`fs ${it.status}`} aria-label={STATUS_LABEL[it.status]} />
-                  {it.kind !== "post" ? <span className="fk">{it.kind === "reel" ? "▶" : "◎"}</span> : null}
+                  <span className={`fs ${it.status}`} aria-label={t.status[it.status]} />
+                  {it.kind !== "post" ? <span className="fk" aria-label={t.kind[it.kind]}>{it.kind === "reel" ? "▶" : "◎"}</span> : null}
                 </div>
               ))}
             </div>
-            <div className="row small muted" style={{ gap: 14 }}>
-              <span><i className="fs published lg" /> Publié</span>
-              <span><i className="fs approved lg" /> Validé</span>
-              <span><i className="fs pending lg" /> À valider</span>
-              <span><i className="fs changes lg" /> Modif. demandée</span>
+            <div className="legend small muted">
+              {(["published", "approved", "pending", "changes"] as const).map((s) => (
+                <span key={s}><i className={`fs ${s} lg`} /> {t.status[s]}</span>
+              ))}
             </div>
           </>
         ) : null}
       </section>
-      <OwnerNav active="contenus" />
+      <OwnerNav active="contenus" labels={{ content: t.navContent, connections: t.navConnections }} />
     </main>
   );
 }
 
 function Media({ it, small }: { it: ContentItem; small?: boolean }) {
-  if (!it.media_url) return <div className="thumb" />;
+  if (!it.media_url) return <div className="thumb ph" />;
   if (/\.(mp4|mov|webm)$/i.test(it.media_url)) {
     return <video className="thumb" src={it.media_url} poster={it.media_url.replace(/\.\w+$/, ".jpg")} muted loop playsInline autoPlay={!small} preload="none" />;
   }

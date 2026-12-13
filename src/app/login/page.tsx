@@ -1,35 +1,39 @@
+import { connection } from "next/server";
+import { LangToggle } from "@/components/Header";
 import { Brand } from "@/components/Brand";
 import { SetupNotice } from "@/components/SetupNotice";
-import { connection } from "next/server";
 import { demoMode, supabaseReady } from "@/lib/supabase/server";
+import { getI18n } from "@/lib/i18n";
 import { signIn } from "./actions";
 
 export default async function Login({ searchParams }: PageProps<"/login">) {
   await connection();
   if (!supabaseReady) return <SetupNotice />;
+  const { lang, t } = await getI18n();
   const { error } = await searchParams;
   return (
-    <main className="wrap" style={{ minHeight: "100dvh", display: "grid", alignContent: "center" }}>
+    <main className="wrap login">
+      <div className="row between"><Brand /><LangToggle lang={lang} path="/login" /></div>
       <div className="stack" style={{ gap: 22 }}>
-        <Brand />
+        <div className="orb" aria-hidden />
         <div>
-          <h1>Votre espace</h1>
-          <p className="muted">Contenus, demandes, avis et résultats, au même endroit.</p>
+          <h1>{t.loginTitle}</h1>
+          <p className="muted">{t.loginLead}</p>
         </div>
         <form action={signIn} className="card stack">
           <label>
-            E-mail
+            {t.email}
             <input name="email" type="email" autoComplete="email" required />
           </label>
           <label>
-            Mot de passe
+            {t.password}
             <input name="password" type="password" autoComplete="current-password" required />
           </label>
-          {error ? <p className="notice">E-mail ou mot de passe incorrect.</p> : null}
-          <button className="btn pearl" type="submit">Se connecter</button>
+          {error ? <p className="notice" role="alert">{t.loginError}</p> : null}
+          <button className="btn pearl" type="submit">{t.signIn}</button>
         </form>
-        {demoMode ? <p className="notice">Démo : n’importe quel e-mail ouvre l’espace salon, un e-mail commençant par « admin » ouvre le cockpit.</p> : null}
-        <p className="muted small">Pas encore de compte ? Votre accès est créé par l’équipe Aestima.</p>
+        {demoMode ? <p className="notice small">{t.loginDemo}</p> : null}
+        <p className="muted small">{t.loginNoAccount}</p>
       </div>
     </main>
   );

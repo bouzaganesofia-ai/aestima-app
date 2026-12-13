@@ -19,8 +19,10 @@ export async function decide(formData: FormData) {
 export async function approveAll(formData: FormData) {
   const supabase = await createClient();
   const ids = String(formData.get("ids") ?? "").split(",").filter(Boolean);
-  for (const id of ids) {
-    await supabase.rpc("decide_content", { item: id, decision: "approved", feedback: null });
-  }
+  const results = await Promise.all(
+    ids.map((id) => supabase.rpc("decide_content", { item: id, decision: "approved", feedback: null })),
+  );
   revalidatePath("/app");
+  const failed = results.filter((r) => r.error);
+  if (failed.length) throw new Error(`${failed.length} item(s) could not be approved`);
 }
