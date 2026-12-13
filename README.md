@@ -17,13 +17,16 @@ approve posts or ask for changes. The Aestima team manages every client from the
 | `/app/connexions` | salon owner | connect Instagram, TikTok, Google (official logins), Planity email forwarding address |
 | `/admin` | Aestima team | client list with pending items and payment status, create client, invite owner, add content, record a payment (cash, transfer) |
 
+## Demo vs live
+The app shows sample data (demo mode) until `LIVE_MODE=1` is set. Set it only once the Supabase project, migrations and keys are ready.
+
 ## Setup
 1. Create a Supabase project (free plan). In SQL editor, run the files in `supabase/migrations/` in order.
 2. Create your own user in Supabase Auth, then run:
    `update profiles set is_admin = true where id = '<your user id>';`
 3. Copy `.env.example` to `.env.local` and fill the 3 keys (Supabase > Project settings > API).
 4. `npm install` then `npm run dev`, open http://localhost:3000.
-5. Deploy: import the GitHub repo in Vercel and add the same 3 environment variables.
+5. Deploy: import the GitHub repo in Vercel, add the same 3 environment variables and `LIVE_MODE=1`.
 
 ## Connections (Instagram, TikTok, Google, Planity)
 - Owners tap "Connecter", log in on the platform, and come back to `/api/connect/<provider>/callback`.

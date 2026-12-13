@@ -5,7 +5,8 @@ import { NextResponse, type NextRequest } from "next/server";
 export async function proxy(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  const demo = ["1", "true"].includes(String(process.env.DEMO_MODE ?? "").trim().toLowerCase());
+  const flag = (v?: string) => ["1", "true", "yes"].includes(String(v ?? "").trim().toLowerCase());
+  const demo = flag(process.env.DEMO_MODE) || !flag(process.env.LIVE_MODE);
   if (!url || !key || demo) return NextResponse.next();
 
   let response = NextResponse.next({ request });

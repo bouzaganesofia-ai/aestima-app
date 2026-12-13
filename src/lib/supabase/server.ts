@@ -4,9 +4,9 @@ import { cookies } from "next/headers";
 import { demoClient } from "./demo";
 
 const hasSupabase = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
-// DEMO_MODE=1 always wins, even if Supabase keys are set, so the demo never needs real accounts.
-const demoFlag = String(process.env.DEMO_MODE ?? "").trim().toLowerCase();
-export const demoMode = demoFlag === "1" || demoFlag === "true";
+// The app runs on sample data until LIVE_MODE=1 is set (when the real Supabase database is ready).
+const flag = (v?: string) => ["1", "true", "yes"].includes(String(v ?? "").trim().toLowerCase());
+export const demoMode = flag(process.env.DEMO_MODE) || !flag(process.env.LIVE_MODE);
 export const supabaseReady = hasSupabase || demoMode;
 
 export async function createClient(): Promise<SupabaseClient> {
