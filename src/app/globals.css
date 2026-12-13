@@ -45,3 +45,14 @@ table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); }
 th { font-weight: 500; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
 details > summary { cursor: pointer; list-style: none; }
+.tabs { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; gap: 4px; padding: 5px; border-radius: 999px; background: rgba(255,255,255,.85); backdrop-filter: blur(14px); box-shadow: inset 0 0 0 1px var(--line), 0 12px 30px -16px rgba(37,37,47,.35); z-index: 10; }
+.tab { padding: 9px 18px; border-radius: 999px; font-size: 14px; font-weight: 500; text-decoration: none; color: var(--muted); }
+.tab.on { background: var(--ink); color: #fff; }
+.conn { display: grid; grid-template-columns: 44px 1fr auto; gap: 14px; align-items: center; }
+.logo { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 15px; }
+.logo.instagram { background: linear-gradient(45deg, #f9ce34, #ee2a7b 50%, #6228d7); }
+.logo.tiktok { background: #111; }
+.logo.google { background: #fff; color: #4285f4; box-shadow: inset 0 0 0 1px var(--line); }
+.logo.planity { background: #1d1d1b; }
+.ok { color: #3c7a55; font-size: 13px; font-weight: 600; }
+code.addr { display: block; padding: 10px 12px; border-radius: 10px; background: var(--paper); border: 1px dashed var(--titanium); font-size: 13px; word-break: break-all; }

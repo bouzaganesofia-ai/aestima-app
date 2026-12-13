@@ -14,6 +14,7 @@ approve posts or ask for changes. The Aestima team manages every client from the
 | --- | --- | --- |
 | `/login` | everyone | email + password |
 | `/app` | salon owner | content plan by month, approve / ask for changes, "approve all" |
+| `/app/connexions` | salon owner | connect Instagram, TikTok, Google (official logins), Planity email forwarding address |
 | `/admin` | Aestima team | client list with pending items and payment status, create client, invite owner, add content, record a payment (cash, transfer) |
 
 ## Setup
@@ -24,6 +25,16 @@ approve posts or ask for changes. The Aestima team manages every client from the
 4. `npm install` then `npm run dev`, open http://localhost:3000.
 5. Deploy: import the GitHub repo in Vercel and add the same 3 environment variables.
 
+## Connections (Instagram, TikTok, Google, Planity)
+- Owners tap "Connecter", log in on the platform, and come back to `/api/connect/<provider>/callback`.
+- Tokens are stored in `connection_tokens`, which has no access policy: only the server (service role) reads it. Owners only see `connections` (account name, status).
+- Each platform must review the Aestima app before any salon can connect; until then only test accounts added in each developer console work:
+  - Meta: create an app with "Instagram API with Instagram Login", add the redirect URL, request advanced access for `instagram_business_basic`, `instagram_business_manage_insights`, `instagram_business_manage_messages`.
+  - TikTok for Developers: Login Kit + Display API (`user.info.basic`, `user.info.stats`, `video.list`).
+  - Google Cloud: OAuth client, Calendar API, Business Profile APIs (access must be requested).
+- Planity has no API: each salon forwards its Planity emails to its private address shown on the page; an n8n inbound-email flow parses them into `metrics_daily`.
+- Daily stats go to `metrics_daily` (sync jobs come next).
+
 ## Data model
 - `businesses`: one row per client, with `type` (beauty, barber, studio) and `plan`.
 - `members`: which user owns which business.
@@ -33,4 +44,5 @@ approve posts or ask for changes. The Aestima team manages every client from the
 ## Next steps
 - Auto-approve after 48 h (n8n schedule calling Supabase).
 - Publishing approved posts (Meta API) and Instagram DM requests.
+- Daily sync jobs filling `metrics_daily`, then the report page.
 - Reviews, loyalty QR card, monthly report.

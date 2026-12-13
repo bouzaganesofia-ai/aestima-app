@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Brand } from "@/components/Brand";
+import { OwnerNav } from "@/components/OwnerNav";
 import { SetupNotice } from "@/components/SetupNotice";
 import { connection } from "next/server";
 import { supabaseReady } from "@/lib/supabase/server";
@@ -124,6 +125,7 @@ export default async function OwnerHome({ searchParams }: PageProps<"/app">) {
           ))
         )}
       </section>
+      <OwnerNav active="contenus" />
     </main>
   );
 }
