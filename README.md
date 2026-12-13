@@ -14,10 +14,10 @@ approve posts or ask for changes. The Aestima team manages every client from the
 | --- | --- | --- |
 | `/login` | everyone | email + password |
 | `/app` | salon owner | content plan by month, approve / ask for changes, "approve all" |
-| `/admin` | Aestima team | client list with pending items, create client, invite owner, add content |
+| `/admin` | Aestima team | client list with pending items and payment status, create client, invite owner, add content, record a payment (cash, transfer) |
 
 ## Setup
-1. Create a Supabase project (free plan). In SQL editor, run `supabase/migrations/0001_init.sql`.
+1. Create a Supabase project (free plan). In SQL editor, run the files in `supabase/migrations/` in order.
 2. Create your own user in Supabase Auth, then run:
    `update profiles set is_admin = true where id = '<your user id>';`
 3. Copy `.env.example` to `.env.local` and fill the 3 keys (Supabase > Project settings > API).

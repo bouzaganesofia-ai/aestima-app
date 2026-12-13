@@ -57,3 +57,17 @@ export async function addContent(f: FormData) {
   revalidatePath("/admin");
   revalidatePath("/app");
 }
+
+export async function addPayment(f: FormData) {
+  const { supabase } = await requireAdmin();
+  const { error } = await supabase.from("payments").insert({
+    business_id: str(f, "business_id"),
+    amount_eur: Number(str(f, "amount_eur")),
+    method: str(f, "method") || "cash",
+    paid_on: str(f, "paid_on") || undefined,
+    covers_until: str(f, "covers_until") || null,
+    invoice_ref: str(f, "invoice_ref") || null,
+  });
+  if (error) throw new Error(error.message);
+  revalidatePath("/admin");
+}
