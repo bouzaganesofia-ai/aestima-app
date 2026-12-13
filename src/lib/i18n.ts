@@ -26,7 +26,7 @@ const fr = {
   setupText: "Ajoutez les clés Supabase (ou DEMO_MODE=1 pour la démo), puis exécutez les fichiers de supabase/migrations. Voir le README.",
   // owner
   preparing: "Votre espace est en cours de préparation. Nous revenons vers vous très vite.",
-  navContent: "Contenus",
+  navContent: "Mon espace",
   navConnections: "Connexions",
   contentTitle: "Vos contenus",
   reels: "reels",
@@ -158,7 +158,7 @@ const en: Dict = {
   setupTitle: "Setup required",
   setupText: "Add the Supabase keys (or DEMO_MODE=1 for the demo), then run the files in supabase/migrations. See the README.",
   preparing: "Your space is being prepared. We’ll be in touch very soon.",
-  navContent: "Content",
+  navContent: "My space",
   navConnections: "Connections",
   contentTitle: "Your content",
   toApproveCount: "to approve",

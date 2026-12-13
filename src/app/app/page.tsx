@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { Header } from "@/components/Header";
 import { OwnerNav } from "@/components/OwnerNav";
 import { SetupNotice } from "@/components/SetupNotice";
-import { supabaseReady } from "@/lib/supabase/server";
+import { demoMode, supabaseReady } from "@/lib/supabase/server";
+import { Espace } from "@/components/Espace";
 import { requireUser } from "@/lib/session";
 import { getI18n } from "@/lib/i18n";
 import { dayLabel, monthRange } from "@/lib/dates";
@@ -16,7 +17,8 @@ export default async function OwnerHome({ searchParams }: PageProps<"/app">) {
   if (!supabaseReady) return <SetupNotice />;
   const { supabase, isAdmin } = await requireUser();
   const { lang, t } = await getI18n();
-  const { m } = await searchParams;
+  const { m, tab } = await searchParams;
+  if (demoMode && !isAdmin) return <Espace lang={lang} pack="full" tab={typeof tab === "string" ? tab : undefined} />;
   const month = monthRange(typeof m === "string" ? m : undefined, t.locale);
   const path = `/app${typeof m === "string" ? `?m=${m}` : ""}`;
 

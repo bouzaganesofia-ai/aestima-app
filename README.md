@@ -18,6 +18,8 @@ approve posts or ask for changes. The Aestima team manages every client from the
 | `/admin` | Aestima team | client list with pending items and payment status, create client, invite owner, add content, record a payment (cash, transfer) |
 
 ## Demo vs live
+In demo mode the salon space (`/app`) shows the full Aestima experience from `public/espace/index.html` (home, calendar, messages, 30-day content plan with strategy, profile preview, stories and videos with music, loyalty, report, connections) with sample data. The cockpit (`/admin`) uses the app's own pages.
+
 The app shows sample data (demo mode) until `LIVE_MODE=1` is set. Set it only once the Supabase project, migrations and keys are ready.
 
 ## Setup

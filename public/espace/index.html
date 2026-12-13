@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aestima, espace client (démo)</title>
+<meta name="claude:search" content="Interactive demo of the Aestima client app for beauty salons. A salon owner logs in, sees bookings, accepts Instagram booking requests, sends empty-slot alerts, browses a 30-day content calendar, follows loyalty cards and reads a monthly report. On a laptop the app sits in a phone frame next to a short pitch panel whose links jump to each screen; on a phone it fills the screen. Understated luxury palette (ink, titanium, lavender-grey, champagne, off-white), filled with sample data, French and English.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cdefs%3E%3ClinearGradient id=%27g%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%23ABB6CA%27/%3E%3Cstop offset=%27.55%27 stop-color=%27%23E3D0C9%27/%3E%3Cstop offset=%271%27 stop-color=%27%2325252F%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2714%27 fill=%27url(%23g)%27/%3E%3C/svg%3E">
+<meta name="theme-color" content="#FAFAF9">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#FAFAF9;--soft:#f3f3f6;--line:#e4e4ec;--ink:#25252F;--mute:#5f6274;--pink:#25252F;--baby:#e8e9f0;
+--grad:linear-gradient(120deg,#25252F,#7a8297 55%,#C5C6D9)}
+:root[data-theme]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.03em;line-height:1.1;margin:0}
+p{margin:0}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,label:focus-within{outline:3px solid #ABB6CA;outline-offset:2px}
+.app{max-width:560px;margin:auto;min-height:100vh;padding:0 16px 120px;position:relative}
+.demo{position:sticky;top:0;z-index:5;background:linear-gradient(120deg,#c3c9d6,#e6d8d3 60%,#d2d3e2);box-shadow:0 6px 16px -10px rgba(37,37,47,.35);color:#25252F;font-size:13px;text-align:center;padding:8px 12px;margin:0 -16px}
+.demo a{color:var(--baby)}
+header{display:flex;align-items:center;gap:12px;padding:18px 0 10px}
+.av{width:44px;height:44px;border-radius:50%;background:var(--grad);display:grid;place-items:center;color:#fff;font-weight:600}
+header small{display:block;color:var(--mute);font-size:13px}
+header h1{font-size:22px}
+.help{margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:999px;min-height:44px;padding:0 14px;font-size:14px;font-weight:600}
+h2{font-size:24px;margin:22px 0 12px}
+.card{background:var(--soft);border:1px solid var(--line);border-radius:22px;padding:18px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpi b{display:block;font:700 30px "Inter Tight",sans-serif;letter-spacing:-.04em}
+.kpi span{font-size:13px;color:var(--mute)}
+.kpi:nth-child(1){background:linear-gradient(140deg,#f3ebe7,#fff);border-color:#E3D0C9}.kpi:nth-child(1) b{color:#8a6a5e}
+.kpi:nth-child(2){background:linear-gradient(140deg,#ecedf4,#fff);border-color:#C5C6D9}.kpi:nth-child(2) b{color:#5b5d80}
+.kpi:nth-child(3){background:linear-gradient(140deg,#e9edf3,#fff);border-color:#ABB6CA}.kpi:nth-child(3) b{color:#4e5a72}
+.kpi:nth-child(4){background:linear-gradient(140deg,#f2f1ee,#fff);border-color:#ddd9d3}.kpi:nth-child(4) b{color:#25252F}
+.kpi em{font-style:normal;font-size:13px;color:#6b7389;font-weight:600}
+.hero{background:linear-gradient(125deg,#25252F,#5e667c 45%,#ABB6CA 78%,#E3D0C9);color:#fff;border:0;position:relative;overflow:hidden}
+.hero p{opacity:.92;font-size:14px}
+.hero b{font:700 40px "Inter Tight",sans-serif;letter-spacing:-.04em;display:block;margin:6px 0}
+.hero::after{content:"";position:absolute;width:160px;height:160px;right:-40px;top:-50px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,rgba(255,255,255,.15) 40%,transparent 70%)}
+.list{display:grid;gap:10px}
+.row{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 14px}
+.row .t{flex:none;width:48px;font-weight:600;color:var(--mute);font-size:14px}
+.row .x{flex:1}
+.row .x small{display:block;color:var(--mute);font-size:13px}
+.row.free{background:var(--soft);border-style:dashed}
+.btn{border:0;border-radius:999px;min-height:44px;padding:0 16px;background:linear-gradient(120deg,rgba(171,182,202,.9),rgba(227,208,201,.9) 60%,rgba(197,198,217,.9));color:#25252F;font-weight:600;font-size:14px}
+.btn.o{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn[disabled]{background:rgba(197,198,217,.35);color:#25252F;cursor:default}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.days button{flex:none;scroll-snap-align:start;border:1px solid var(--line);background:#fff;border-radius:16px;min-width:58px;min-height:64px;font-size:13px}
+.days button b{display:block;font-size:18px}
+.days button[aria-pressed=true]{background:var(--pink);color:#fff;border-color:var(--pink)}
+.badge{font-size:12px;font-weight:600;letter-spacing:.02em;padding:5px 12px;border-radius:999px;background:linear-gradient(120deg,rgba(255,255,255,.9),rgba(197,198,217,.45));color:#25252F;white-space:nowrap;box-shadow:inset 0 0 0 1px rgba(171,182,202,.7),inset 0 1px 0 #fff,0 6px 16px -10px rgba(37,37,47,.5);backdrop-filter:blur(8px)}
+.badge.ok{display:inline-flex;align-items:center;gap:7px;background:linear-gradient(120deg,rgba(171,182,202,.55),rgba(227,208,201,.55) 55%,rgba(197,198,217,.6));box-shadow:inset 0 0 0 1px rgba(255,255,255,.8),inset 0 1px 0 #fff,0 8px 20px -12px rgba(37,37,47,.55)}.badge.ok::before{content:"";width:6px;height:6px;border-radius:50%;background:#25252F;box-shadow:0 0 0 3px rgba(171,182,202,.5),0 0 8px #ABB6CA}
+.chat{display:grid;gap:8px;margin-top:12px}
+.chat p{padding:10px 14px;border-radius:18px 18px 18px 6px;background:#fff;border:1px solid var(--line);max-width:85%;font-size:14px}
+.chat p.me{justify-self:end;border-radius:18px 18px 6px 18px;background:linear-gradient(120deg,rgba(171,182,202,.9),rgba(227,208,201,.9) 60%,rgba(197,198,217,.9));color:#25252F;border:0}
+.chat small{justify-self:end;color:var(--mute);font-size:12px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal button{aspect-ratio:1;border:1px solid var(--line);background:#fff;border-radius:12px;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;min-height:44px}
+.cal button i{width:7px;height:7px;border-radius:50%}
+.cal button[aria-pressed=true]{border:2px solid var(--pink)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:10px 0}
+.legend span::before,.cal i{content:""}
+.legend span::before{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--c)}
+.up{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border:2px dashed #C5C6D9;border-radius:18px;background:#fff;color:var(--pink);font-weight:600;cursor:pointer;margin-top:12px}
+.up input{position:absolute;opacity:0;width:1px;height:1px}
+.thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.thumbs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px}
+.loyal{background:linear-gradient(130deg,#25252F,#6b7389 50%,#C5C6D9 80%,#E3D0C9);box-shadow:0 24px 50px -20px rgba(37,37,47,.45);color:#fff;border-radius:22px;padding:20px;aspect-ratio:1.7;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;max-width:380px}
+.loyal b{font:700 20px "Inter Tight",sans-serif}
+.stamps{display:flex;gap:8px}
+.stamps i{width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.35)}
+.stamps i.f{background:#fff}
+.bars{display:grid;gap:12px}
+.bar{display:grid;grid-template-columns:110px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:14px}
+.bar div{height:14px;border-radius:999px;background:var(--soft);overflow:hidden}
+.bar div i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ABB6CA,#C5C6D9,#E3D0C9)}
+.bar b{text-align:right}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+nav.tabs{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(528px,calc(100% - 24px));display:flex;justify-content:space-around;background:#fff;border:1px solid var(--line);border-radius:28px;padding:6px;box-shadow:0 16px 40px -18px rgba(37,37,47,.22);z-index:6}
+nav.tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;color:var(--mute);min-width:52px;min-height:52px;justify-content:center;border-radius:20px}
+nav.tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs button[aria-current=page]{color:var(--pink);background:var(--soft)}
+/* login */
+.login{min-height:100vh;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(60% 40% at 80% 10%,#ecebf1,transparent),radial-gradient(50% 40% at 10% 90%,#f3ebe7,transparent),#fff}
+.login form{width:min(400px,100%);display:grid;gap:14px}
+.logo{display:flex;align-items:center;gap:9px;font:700 26px "Inter Tight",sans-serif;letter-spacing:-.04em}
+.logo b{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0,rgba(255,255,255,.4) 22%,transparent 46%),conic-gradient(from 210deg,#ABB6CA,#E3D0C9,#fff,#C5C6D9,#7a8297,#ABB6CA);box-shadow:inset 0 0 0 1px rgba(37,37,47,.12),0 4px 12px -4px rgba(37,37,47,.35)}
+.lchip{justify-self:start;display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:13px;color:var(--mute)}.lchip i{width:7px;height:7px;border-radius:50%;background:linear-gradient(135deg,#ABB6CA,#E3D0C9)}
+.lfoot{font-size:12.5px;color:var(--mute);text-align:center}
+.login h1{font-size:34px;margin-top:10px}
+.login label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+.login input{font:16px Inter,sans-serif;min-height:50px;border:1px solid var(--line);border-radius:14px;padding:0 14px;background:#fff;color:var(--ink)}
+.login .btn{min-height:52px;font-size:16px}
+[hidden]{display:none!important}
+.fade{animation:f .35s ease both}
+@keyframes f{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.lg{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:#fff}.lg button{border:0;background:none;border-radius:999px;min-height:36px;min-width:40px;font-size:13px;font-weight:700;color:var(--mute);cursor:pointer}.lg button[aria-pressed=true]{background:linear-gradient(120deg,rgba(171,182,202,.9),rgba(197,198,217,.9));color:#25252F}form .lg{justify-self:end}header .lg button{min-width:34px}.help{white-space:nowrap}header{gap:8px}header h1{font-size:19px}.demo a{color:#25252F!important;text-decoration:underline}
+
+.cg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.cg button{position:relative;aspect-ratio:4/5;border:0;border-radius:14px;background-size:cover;background-position:center;padding:0;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5),0 8px 18px -12px rgba(37,37,47,.6);cursor:pointer;transition:transform .2s}
+.cg button::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(37,37,47,.35),transparent 40%,transparent 60%,rgba(37,37,47,.35))}
+.cg button[aria-pressed=true]{outline:2px solid #25252F;outline-offset:2px;transform:scale(1.04)}
+.cg .dn{position:absolute;top:5px;left:6px;z-index:1;color:#fff;font:700 13px Inter,sans-serif;text-shadow:0 1px 4px rgba(0,0,0,.4)}
+.cg .ty{position:absolute;bottom:5px;right:6px;z-index:1;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:9px;color:#25252F;background:rgba(250,250,249,.85);backdrop-filter:blur(6px)}
+.cg .okk{position:absolute;bottom:5px;left:6px;z-index:1;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;color:#fff;background:#25252F}
+.pvw{display:grid;gap:12px;margin-top:14px}@media(min-width:560px){.pvw{grid-template-columns:240px minmax(0,1fr);align-items:start}}
+.pv{border-radius:22px;overflow:hidden;background:#fff;border:1px solid var(--line);box-shadow:0 24px 50px -28px rgba(37,37,47,.6)}
+.pv .pi{background-size:cover;background-position:center;background-color:#C5C6D9}
+.pv.post{max-width:340px;width:100%;justify-self:center}.pv.post .pi{aspect-ratio:4/5}.pvh{display:flex;align-items:center;gap:8px;padding:10px 12px;font-size:13px}.pvh small{margin-left:auto;color:var(--mute)}
+.pa{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:700;color:#fff;background:var(--grad);box-shadow:0 0 0 2px #fff,0 0 0 3px #ABB6CA}
+.pvb{display:flex;gap:14px;padding:10px 12px 0;font-size:14px}.pv.post p{margin:6px 12px 12px;font-size:13px}.pv.post em{color:#6b7389;font-style:normal}
+.pv.tall{position:relative;aspect-ratio:9/16;max-width:300px;width:100%;justify-self:center;background:#25252F;border:0}
+.snd{position:absolute;z-index:3;top:52px;right:10px;border:0;border-radius:999px;min-height:34px;padding:0 12px;font-size:12px;font-weight:600;background:rgba(255,255,255,.9);color:#25252F;box-shadow:0 6px 16px -8px rgba(0,0,0,.5)}
+.pv.tall .pi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}.pv.tall::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.3),transparent 16%,transparent 80%,rgba(0,0,0,.45))}
+.kb{animation:kb 9s ease-in-out infinite alternate}@keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.16) translate(-3%,-2%)}}
+@media(prefers-reduced-motion:reduce){.kb{animation:none}.pbar i{animation:none!important;width:40%}}
+.pbar{position:absolute;top:8px;left:10px;right:10px;height:3px;border-radius:3px;background:rgba(255,255,255,.35);z-index:2;overflow:hidden}.pbar i{display:block;height:100%;background:#fff;animation:pb 9s linear infinite}@keyframes pb{from{width:0}to{width:100%}}
+.pvh.in{position:absolute;top:14px;left:0;right:0;z-index:2;color:#fff}.pvh.in small{color:#fff;opacity:.85}
+.play{position:absolute;inset:0;margin:auto;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;z-index:2;color:#fff;font-size:18px;background:rgba(255,255,255,.22);backdrop-filter:blur(8px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)}
+.cap{position:absolute;left:12px;right:12px;bottom:14px;z-index:2;color:#fff;display:grid;gap:4px;font-size:13px}.cap b{font:700 17px "Inter Tight",sans-serif}.cap small{opacity:.85;font-size:11.5px}
+.story .cap b{font-size:20px}.stk{justify-self:start;background:rgba(250,250,249,.92);color:#25252F;padding:6px 12px;border-radius:999px;font-weight:700;opacity:1!important}
+.hth{flex:none;width:42px;height:52px;border-radius:10px;background-size:cover;background-position:center}
+.seg{display:inline-flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:999px;background:#fff;margin:4px 0 12px}.seg button{border:0;background:none;border-radius:999px;min-height:38px;padding:0 14px;font-weight:600;font-size:13px;color:var(--mute);cursor:pointer}.seg button[aria-pressed=true]{background:#25252F;color:#FAFAF9}
+.sum{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-bottom:10px}.sum span{display:flex;align-items:center;gap:6px}.sum i{width:8px;height:8px;border-radius:50%}
+.s-pub{background:#25252F}.s-prog{background:#ABB6CA}.s-val{background:#fff;box-shadow:inset 0 0 0 2px #E3D0C9}
+.cg .sd{position:absolute;top:7px;right:7px;z-index:1;width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+.cg .sd.s-val{background:#E3D0C9}
+.igp{background:#fff;border:1px solid var(--line);border-radius:22px;padding:16px 0 4px;overflow:hidden}
+.igh{display:flex;align-items:center;gap:18px;padding:0 16px}.iga{flex:none;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:22px;background:var(--grad);box-shadow:0 0 0 3px #fff,0 0 0 5px #C5C6D9}
+.igs{display:flex;flex:1;justify-content:space-around;text-align:center;font-size:13px}.igs b{display:block;font-size:17px}
+.igb{padding:0 16px;font-size:13.5px;line-height:1.45;margin:12px 0}.igb a{color:#3b4a7a;font-weight:600}.mute{color:var(--mute)}
+.igbt{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 16px}.igbt span{background:#f0f0f3;border-radius:9px;text-align:center;font-size:13px;font-weight:600;padding:7px 0}
+.hl{display:flex;gap:14px;padding:14px 16px;overflow-x:auto}.hl div{display:grid;justify-items:center;gap:5px;font-size:11.5px;flex:none}.hl i{width:58px;height:58px;border-radius:50%;background-size:cover;background-position:center;box-shadow:0 0 0 2px #fff,0 0 0 3px #d6d7e2}
+.igt{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;border-top:1px solid var(--line);font-size:16px;color:var(--mute)}.igt span{padding:8px 0}.igt span[aria-current]{color:#25252F;box-shadow:inset 0 -1px 0 #25252F}
+.igg{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}.igg button{position:relative;aspect-ratio:3/4;border:0;padding:0;background-size:cover;background-position:center;cursor:pointer}
+.igg .gr{position:absolute;top:6px;right:7px;color:#fff;font-size:11px;text-shadow:0 1px 4px rgba(0,0,0,.5)}.igg .gv{position:absolute;bottom:6px;left:7px;color:#fff;font-size:12px;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.igg .g-prog,.igg .g-val{filter:saturate(.75)}.igg .g-prog::after,.igg .g-val::after{content:"";position:absolute;inset:0;background:rgba(250,250,249,.45)}.igg .g-val::after{background:rgba(250,250,249,.6)}
+.igg .gs{position:absolute;left:6px;bottom:6px;z-index:1;font-size:11px;font-weight:700;color:#25252F;background:rgba(255,255,255,.92);border-radius:999px;padding:3px 8px}
+.igp .note{padding:0 16px}
+.rtop{position:absolute;top:18px;left:14px;right:14px;z-index:2;display:flex;justify-content:space-between;color:#fff;font-size:17px}
+.ost{position:absolute;top:30%;left:10%;right:10%;z-index:2;text-align:center;font:700 17px "Inter Tight",sans-serif;color:#25252F;background:rgba(255,255,255,.92);padding:8px 12px;border-radius:10px;line-height:1.25}
+.ra{position:absolute;right:10px;bottom:90px;z-index:2;display:grid;gap:14px;color:#fff;text-align:center;font-size:20px}.ra span{display:grid}.ra small{font-size:11px;font-weight:600}
+.who{display:flex;align-items:center;gap:8px}.who .pa{width:28px;height:28px}.fl{border:1px solid rgba(255,255,255,.8);border-radius:8px;padding:2px 9px;font-size:12px;font-weight:600}
+.reel .cap{right:56px}.cl{font-size:12.5px}.mute2{opacity:.7}
+.segs{position:absolute;top:8px;left:10px;right:10px;z-index:2;display:flex;gap:3px}.segs i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.4)}.segs i.on{background:#fff}
+.sttx{position:absolute;top:34%;left:8%;right:8%;z-index:2;text-align:center;color:#fff;font:700 22px "Inter Tight",sans-serif;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+.lnk{position:absolute;left:50%;top:56%;transform:translateX(-50%) rotate(-3deg);z-index:2;background:#fff;color:#3b4a7a;font-weight:700;font-size:14px;padding:9px 16px;border-radius:10px;box-shadow:0 8px 20px -8px rgba(0,0,0,.5)}
+.poll{position:absolute;left:12%;right:12%;top:52%;z-index:2;background:#fff;border-radius:14px;padding:12px;text-align:center;box-shadow:0 8px 20px -8px rgba(0,0,0,.5);color:#25252F}.poll div{display:grid;gap:6px;margin-top:8px}.poll span{position:relative;display:block;border:1px solid var(--line);border-radius:9px;padding:8px;font-size:13px;font-weight:600;overflow:hidden}.poll span i{position:absolute;left:0;top:0;bottom:0;background:rgba(171,182,202,.35);z-index:-1}
+.rep{position:absolute;left:10px;right:10px;bottom:12px;z-index:2;display:flex;justify-content:space-between;align-items:center;border:1px solid rgba(255,255,255,.7);border-radius:999px;padding:8px 14px;color:#fff;font-size:12.5px}
+.pv.post .lk{margin:6px 12px 0}.sm{font-size:12px;margin:0 12px 12px!important}
+.kst{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:8px;margin-top:12px}.kst div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 10px;font-size:12px;color:var(--mute)}.kst b{display:block;font-size:17px;color:#25252F}.kst .bk{background:#25252F;color:#C5C6D9;border:0}.kst .bk b{color:#fff}
+.badge.st-pub{background:#25252F;color:#FAFAF9}
+.brief h4,.strat h4{margin:14px 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}.bh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.bh b{margin-right:auto;font:700 17px "Inter Tight",sans-serif}
+.scr{list-style:none;margin:0;padding:0;display:grid;gap:6px}.scr li{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:13.5px}.scr li span{font-weight:700;color:#6b7389;font-size:12.5px}
+.bgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.bgrid .full{grid-column:1/-1}.bgrid p{margin:0;font-size:13.5px}
+.strat{margin-bottom:12px}.strat>b{font:700 17px "Inter Tight",sans-serif}.mix{display:flex;gap:3px;border-radius:12px;overflow:hidden}.mix span{display:grid;padding:8px;font-size:11px;background:#e9eaf0;min-width:0}.mix span:nth-child(1){background:#25252F;color:#fff}.mix span:nth-child(2){background:#ABB6CA}.mix span:nth-child(3){background:#C5C6D9}.mix span:nth-child(4){background:#E3D0C9}.mix i{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mix b{font-size:13px}
+.req .acts{width:100%}.req .acts .btn{flex:1}
+.trend{display:flex;align-items:flex-end;gap:10px;height:150px;padding-top:10px}
+.trend div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;font-size:12px;color:var(--mute);height:100%}
+.trend i{display:block;width:100%;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,#C5C6D9,#ABB6CA)}
+.trend div:last-child i{background:linear-gradient(180deg,#E3D0C9,#25252F 140%)}.trend div:last-child{color:var(--ink);font-weight:600}
+.trend b{font-size:12.5px;color:var(--ink)}
+.money{background:#25252F;color:#FAFAF9;border:0;margin-top:10px}.money b{display:block;font:700 34px "Inter Tight",sans-serif;letter-spacing:-.04em;color:#fff}.money p{font-size:13.5px;color:#C5C6D9}.money em{font-style:normal;color:#E3D0C9}
+.pitch{display:none}
+@media(min-width:960px){
+body{background:radial-gradient(50% 60% at 85% 20%,#ecebf1,transparent 70%),radial-gradient(40% 50% at 10% 90%,#f3ebe7,transparent 70%),#FAFAF9;overflow:hidden}
+.stagew{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:72px;align-items:center;max-width:1120px;margin:auto;min-height:100vh;padding:28px 40px}
+.pitch{display:grid;gap:16px;max-width:470px}
+.pitch .logo{font-size:24px}
+.pitch h1{font-size:clamp(40px,4.2vw,58px);line-height:.98;letter-spacing:-.045em}
+.pitch>p{color:var(--mute);font-size:17px;max-width:42ch}
+.pitch ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.pitch li button{width:100%;display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;align-items:center;text-align:left;border:1px solid var(--line);background:rgba(255,255,255,.7);border-radius:18px;padding:8px 14px;transition:transform .2s,border-color .2s,background .2s}
+.pitch li button:hover{transform:translateX(4px);border-color:#C5C6D9}
+.pitch li button[aria-current=true]{background:#25252F;color:#FAFAF9;border-color:#25252F}.pitch li button[aria-current=true] small{color:#C5C6D9}.pitch li button[aria-current=true] .pi2{background:rgba(255,255,255,.12);color:#fff}
+.pitch li b{display:block;font-size:15px}.pitch li small{color:var(--mute);font-size:13px}
+.pi2{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#f3f3f6;color:#25252F}.pi2 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pitch .back{font-size:14px;color:var(--mute);text-decoration:none}.pitch .back:hover{color:var(--ink)}
+.device{position:relative;width:402px;height:min(860px,calc(100vh - 56px));border-radius:58px;padding:11px;background:linear-gradient(145deg,#d9dde6,#8e96a8 30%,#eef0f4 55%,#7a8297 80%,#c9ced9);box-shadow:0 60px 120px -40px rgba(37,37,47,.55),0 0 0 1px rgba(37,37,47,.18);transform:translateZ(0)}
+.screen{height:100%;border-radius:47px;overflow:hidden auto;background:var(--bg);scrollbar-width:none;position:relative}
+.screen::-webkit-scrollbar{display:none}
+.device::before{content:"";position:absolute;z-index:9;top:22px;left:50%;transform:translateX(-50%);width:110px;height:32px;border-radius:999px;background:#0e0e12}
+.device .login{min-height:100%;padding-top:70px}
+.device .app{min-height:100%;padding-top:0}
+.device .demo{padding-top:58px}
+.device .pvw{grid-template-columns:minmax(0,1fr)}
+.device .pv.post{max-width:none}
+.device nav.tabs{position:absolute;bottom:22px;width:calc(100% - 44px)}
+.device nav.tabs button{min-width:44px;font-size:10.5px}
+}
+/* 30-day strategy */
+.strat2{border-radius:26px;padding:20px;margin-bottom:12px;background:radial-gradient(90% 70% at 100% 0,#efe4df,transparent 60%),radial-gradient(80% 60% at 0 100%,#e7e8f0,transparent 60%),#fbfbfa;border:1px solid #ebe7e6;box-shadow:0 20px 40px -30px rgba(37,37,47,.35)}
+.s2pill{display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.04em;padding:5px 11px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--mute)}
+.s2h h3{font:600 26px/1.05 "Inter Tight",sans-serif;letter-spacing:-.035em;margin:12px 0 6px}.s2h p{font-size:14px;color:var(--mute)}
+.s2g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}.s2g div{background:rgba(255,255,255,.8);border-radius:16px;padding:10px 12px;border:1px solid #efedf0}.s2g b{display:block;font:600 22px "Inter Tight",sans-serif;letter-spacing:-.03em}.s2g span{font-size:11.5px;color:var(--mute);line-height:1.25;display:block}
+.s2m{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center}.donut{width:120px;height:120px}.dn1{font:600 26px "Inter Tight",sans-serif;fill:#25252F}.dn2{font:500 10px Inter,sans-serif;fill:#5f6274}
+.s2m ul{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:13.5px}.s2m li{display:flex;align-items:center;gap:8px}.s2m li i{width:10px;height:10px;border-radius:50%;flex:none}.s2m li b{margin-left:auto;font-weight:600}
+.s2w{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:0;border-left:1.5px solid #d9d9e3;margin-left:6px}
+.s2w li{position:relative;padding:0 0 12px 16px;display:grid;gap:1px}.s2w li::before{content:"";position:absolute;left:-6px;top:3px;width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,#ABB6CA,#E3D0C9);box-shadow:0 0 0 3px #fbfbfa}
+.s2w span{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#8E97AD}.s2w b{font:600 15px "Inter Tight",sans-serif}.s2w small{font-size:12.5px;color:var(--mute)}
+.s2r{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px}.s2r span{background:#25252F;color:#FAFAF9;border-radius:14px;padding:9px 10px;font-size:13px;font-weight:600;display:grid;gap:1px}.s2r em{font-style:normal;opacity:.6;font-size:11px}.s2r small{font-weight:500;color:#C5C6D9;font-size:11.5px}
+.cg{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+.iga{cursor:pointer;border:0;padding:0;font:inherit}.iga.ring{box-shadow:0 0 0 3px #fff,0 0 0 6px #E3D0C9,0 0 0 7px #ABB6CA}
+.hl button{all:unset;cursor:pointer;display:grid;justify-items:center;gap:5px;font-size:11.5px;flex:none}.hl button:focus-visible{outline:2px solid #ABB6CA;outline-offset:3px;border-radius:12px}
+.hl i{width:58px;height:58px;border-radius:50%;background-size:cover;background-position:center;box-shadow:0 0 0 2px #fff,0 0 0 3px #d6d7e2}
+/* packs */
+.pks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:18px;background:#fff;border:1px solid var(--line);margin:4px 0 6px}
+.pks button{border:0;background:none;border-radius:14px;min-height:46px;font-weight:600;font-size:14px;display:grid;line-height:1.15;color:var(--mute)}.pks small{font-size:11px;font-weight:500;opacity:.8}
+.pks button[aria-pressed=true]{background:linear-gradient(120deg,#25252F,#5e667c);color:#fff}
+nav.tabs button.lkd{opacity:.5;position:relative}.lki{position:absolute;top:4px;right:8px;font-style:normal;font-size:10px}
+.lockc{position:relative;border-radius:24px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.lockg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;filter:blur(3px) saturate(.8);opacity:.75}.lockg span{aspect-ratio:4/5;background-size:cover;background-position:center}
+.lockb{position:absolute;inset:auto 12px 12px;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-radius:20px;padding:16px;box-shadow:0 20px 40px -20px rgba(37,37,47,.45);display:grid;gap:8px}
+.lockb .lk{font-size:20px}.lockb b{font:600 18px "Inter Tight",sans-serif}.lockb ul{margin:0;padding-left:18px;font-size:13.5px;color:var(--mute);display:grid;gap:3px}
+.pitch ul{grid-template-columns:repeat(2,minmax(0,1fr))}.pitch li button small{display:none}.pitch li button{padding:6px 10px;grid-template-columns:34px minmax(0,1fr);gap:10px}.pitch .pi2{width:34px;height:34px}
+.ppk{display:grid;gap:8px}.ppk>b{font-size:14px}.ppk>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ppk button{text-align:left;border:1px solid var(--line);background:rgba(255,255,255,.75);border-radius:16px;padding:10px 12px;display:grid;gap:3px;align-content:start}
+.ppk button span{font-weight:700;font-size:14px}.ppk em{font-style:normal;font:600 20px "Inter Tight",sans-serif}.ppk em small{font-size:11px;color:var(--mute);font-weight:500}.ppk button>small{font-size:11px;color:var(--mute);line-height:1.3}
+.ppk button[aria-pressed=true]{background:#25252F;color:#fff;border-color:#25252F}.ppk button[aria-pressed=true] small{color:#C5C6D9}
+/* calmer header */
+header{padding:16px 0 8px;gap:10px}header .av{width:40px;height:40px;font-size:14px}header h1{font-size:18px!important}header small{font-size:12px}
+header .lg{padding:2px}header .lg button{min-height:30px!important;min-width:32px!important;font-size:11.5px}
+.help{min-height:34px!important;padding:0 12px!important;font-size:12.5px!important;font-weight:600;background:#fff;border:1px solid var(--line);display:inline-flex;align-items:center;gap:6px}
+.help::before{content:"";width:7px;height:7px;border-radius:50%;background:linear-gradient(135deg,#ABB6CA,#E3D0C9);box-shadow:0 0 0 3px rgba(171,182,202,.25)}
+.demo{font-size:12px;padding:7px 12px}
+/* strategy: editorial */
+.strat2{padding:22px 20px;background:linear-gradient(160deg,#f6f1ee 0%,#f7f7fa 45%,#eef0f5 100%);border:1px solid #ece8e6}
+.s2h h3{font:500 30px/1.05 "Playfair Display",Georgia,serif;letter-spacing:-.02em}.s2h h3 i{font-style:italic;color:#7a8297}
+.s2g{grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:18px 0;background:none}
+.s2g div{background:none;border:0;border-left:1px solid #dcdbe3;border-radius:0;padding:2px 12px}.s2g div:first-child{border-left:0;padding-left:0}
+.s2g b{font:500 26px "Playfair Display",Georgia,serif;letter-spacing:-.01em}
+.s2m{grid-template-columns:104px minmax(0,1fr);background:rgba(255,255,255,.65);border-radius:18px;padding:12px}.donut{width:104px;height:104px}
+.dn1{font:500 28px "Playfair Display",Georgia,serif}
+.s2r span{background:rgba(255,255,255,.75);color:#25252F;border:1px solid #e4e4ec}.s2r small{color:#8E97AD}.s2r em{opacity:.5}
+
+
+.cn .cl{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex-shrink:0}.cn .cl svg{width:21px;height:21px}
+.cn .x{display:grid;gap:2px;min-width:0;flex:1}.cn .x small{color:var(--mute);font-size:12.5px}.cn .cok{color:#3c7a55!important;font-weight:600}
+.btn.sm{min-height:36px;padding:0 14px;font-size:13px}
+.addr{display:inline-block;margin-top:6px;padding:6px 10px;border-radius:10px;border:1px dashed #ABB6CA;background:#fff;font-size:12px;word-break:break-all}
+nav.tabs{padding:5px 4px;justify-content:space-between}
+nav.tabs button{flex:1 1 0;min-width:0;padding:0 2px;font-size:10.5px;letter-spacing:-.01em;white-space:nowrap}
+nav.tabs button svg{width:20px;height:20px}
+/* real app: no sales pitch, phone centered on laptop */
+@media(min-width:960px){.stagew{grid-template-columns:auto;justify-content:center}.pitch{display:none!important}}
+.tabs{overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+</style>
+</head>
+<body>
+<div class="stagew">
+<aside class="pitch" id="pitch"></aside>
+<div class="device"><div class="screen" id="screen">
+
+<section class="login" id="login">
+<form id="lf">
+<div class="lg" role="group" aria-label="Langue / Language"><button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button></div>
+<div class="logo"><b></b>aestima</div>
+<span class="lchip"><i></i><span data-t="lc"></span></span>
+<h1 data-t="lh"></h1>
+<p style="color:var(--mute)" data-t="lp"></p>
+<label><span data-t="le"></span><input id="em" type="email" value="demo@aestima.fr" autocomplete="username"></label>
+<label><span data-t="lw"></span><input type="password" value="demo1234" autocomplete="current-password"></label>
+<button class="btn" type="submit" data-t="lb"></button>
+<p class="lfoot" data-t="lf2"></p>
+</form>
+</section>
+
+<div class="app" id="app" hidden>
+<div class="demo"><span data-t="db"></span> · <a href="https://ig.me/m/aestima.agency" data-t="dw"></a></div>
+<header><div class="av">SB</div><div><small data-t="hi"></small><h1>sofiabk</h1></div><div class="lg" role="group" aria-label="Langue / Language" style="margin-left:auto"><button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button></div><button class="help" id="help" style="margin-left:0" data-t="hp"></button></header>
+<main id="view"></main>
+</div>
+
+</div>
+<nav class="tabs" id="tabs" hidden aria-label="Navigation"></nav>
+</div>
+</div>
+
+<script>{
+const $=id=>document.getElementById(id);
+const QP=new URLSearchParams(location.search);let L=QP.get('lang')==='en'?'en':'fr';
+const w=(f,e)=>L==='fr'?f:e;
+const UI={
+lc:['Espace gérante','Salon owner area'],lf2:["Données d'exemple · aucune information réelle",'Sample data · no real information'],lh:['Votre espace client','Your client area'],
+lp:['Version de démonstration : entrez avec les identifiants déjà remplis.','Demo version: sign in with the details already filled in.'],
+le:['E-mail','Email'],lw:['Mot de passe','Password'],lb:['Entrer dans la démo','Enter the demo'],
+db:["Démo avec données d'exemple",'Demo with sample data'],dw:['Écrire à Aestima','Message Aestima'],
+hi:['Bonjour 👋','Hello 👋'],hp:['Aide · 24h','Help · 24h']};
+const IC={link:'<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',home:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/>',img:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',heart:'<path d="M12 20s-8-4.8-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.2 12 20 12 20Z"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'};
+const TABS=[['home','Accueil','Home'],['cal','Agenda','Calendar'],['chat','Messages','Messages'],['img','Contenu','Content'],['heart','Fidélité','Loyalty'],['chart','Rapport','Report'],['link','Comptes','Accounts']];
+const S={pack:['starter','essentiel','full'].includes(QP.get('pack'))?QP.get('pack'):'full',cv:'cal',tab:'home',day:0,cday:3,req:{},alert:{},photos:[],shoot:0,help:0};
+
+const SV={bl:['Brow lift','Brow lift'],ma:['Manucure','Manicure'],rc:['Rehaussement de cils','Lash lift'],pg:['Pose gel','Gel nails'],la:['Brow lamination','Brow lamination'],sv:['Soin visage','Facial']};
+const sv=k=>w(...SV[k]);
+const reqs=[{id:'r1',n:'Camille M.',m:['Bonjour ! Vous avez de la place samedi pour un brow lift ?','Hi! Do you have a spot on Saturday for a brow lift?'],p:[['Samedi','Saturday'],'14:00','bl']},{id:'r2',n:'Nora B.',m:['Coucou, possible une pose gel jeudi après 17h ?','Hey, could I get gel nails on Thursday after 5pm?'],p:[['Jeudi','Thursday'],'17:30','pg']}];
+const week=[['Lun','Mon'],['Mar','Tue'],['Mer','Wed'],['Jeu','Thu'],['Ven','Fri'],['Sam','Sat']];
+const agenda=[
+[['09:30','bl','Léa'],['11:00',null],['14:00','ma','Sarah'],['16:00','rc','Inès']],
+[['10:00','pg','Julie'],['13:30',null],['15:00','la','Nora']],
+[['09:00','sv','Amel'],['10:30','pg','Lina'],['14:00','ma','Chloé'],['17:00',null]],
+[['09:30','rc','Maya'],['11:00','pg','Inès'],['15:30','bl','Emma']],
+[['10:00',null],['12:00','ma','Zoé'],['16:30','pg','Sofia']],
+[['09:00','bl','Camille'],['10:30','pg','Rania'],['12:00','rc','Léna'],['14:00',null]]];
+const msgs=[['Sarah K.',["Merci pour le lien, c'est réservé !",'Thanks for the link, booked!'],'ok'],['Yasmine T.',['Quels sont vos tarifs pour une pose gel ?','How much are your gel nails?'],'ok'],['Camille M.',['Vous avez de la place samedi ?','Any spot on Saturday?'],'wait'],['Julie R.',['Vous faites les extensions de cils ?','Do you do lash extensions?'],'ok']];
+const types={reel:['Reel','Reel','#25252F'],post:['Post','Post','#ABB6CA'],story:['Story','Story','#d4b8ad']};
+const tl=k=>w(types[k][0],types[k][1]);
+const P15=[
+['reel',0,'50% 30%',['Avant / après brow lift','Brow lift before / after'],['POV : tu as enfin des sourcils qui tiennent','POV: your brows finally stay in place'],['Le regard change tout ✨\nBrow lift + teinture en 45 min, résultat 6 à 8 semaines.\n\n📍 Réservez via le lien en bio','Eyes say it all ✨\nBrow lift + tint in 45 min, lasts 6 to 8 weeks.\n\n📍 Book via the link in bio'],'#browlift #sourcils #avantapres #beauté','0:14',{v:'12,4k',l:'1 284',c:'86',s:'312',b:14}],
+['story',2,'50% 50%',['Créneau libre demain 14h','Free slot tomorrow 2pm'],['Demain 14h 🕑 une place s\'est libérée','Tomorrow 2pm 🕑 a spot just opened'],['',''],'','',{v:'640',l:'',c:'',s:'',b:1}],
+['post',3,'50% 40%',['Le nude de la saison','Nude of the season'],['',''],['Doux, chic, il va avec tout 🤍\nC\'est LA teinte qu\'on pose le plus cet hiver.\n\nVous êtes plutôt nude rosé ou nude beige ? Dites-le en commentaire 👇','Soft, chic, goes with everything 🤍\nOur most requested shade this winter.\n\nPink nude or beige nude? Tell us below 👇'],'#nailsnude #manucure #ongles #gelnails','',{v:'',l:'412',c:'57',s:'48',b:3}],
+['reel',4,'50% 45%',['Pose gel lilas en 30 s','Lilac gel nails in 30 s'],['Une pose gel du début à la fin 💜','A full gel set, start to finish 💜'],['Satisfaisant du début à la fin 💜\nPréparation, base, couleur, top coat : tout est fait main.\n\n📍 Lien en bio pour réserver','Satisfying from start to finish 💜\nPrep, base, colour, top coat: all done by hand.\n\n📍 Link in bio to book'],'#gelnails #nailart #asmr #lilac','0:30',{v:'28,9k',l:'2 951',c:'143',s:'1 020',b:21}],
+['story',5,'50% 50%',['Sondage : orange ou lilas ?','Poll: orange or lilac?'],['La couleur de la semaine ?','Colour of the week?'],['',''],'','',{v:'702',l:'',c:'',s:'',b:0}],
+['post',6,'40% 40%',['Soin visage hydratant','Hydrating facial'],['',''],['Votre peau avant les fêtes ✨\n60 minutes de soin pour un teint repulpé et lumineux.\n\nOffert : diagnostic de peau à la première visite.','Your skin before the holidays ✨\n60 minutes for plumped, glowing skin.\n\nFree skin check on your first visit.'],'#soinvisage #skincare #glowup','',{}],
+['reel',7,'50% 50%',['Les coulisses de sofiabk','Behind the scenes at sofiabk'],['7h45, le salon se réveille 🌿','7:45am, the salon wakes up 🌿'],['Un matin chez nous, avant votre arrivée 🌿\nCafé, plantes, cabines prêtes. On vous attend.','A morning with us, before you arrive 🌿\nCoffee, plants, rooms ready. See you soon.'],'#coulisses #salondebeauté #dayinmylife','0:22',{}],
+['story',10,'50% 50%',['Rappel carte de fidélité','Loyalty card reminder'],['5e visite = −20 % 🎁','5th visit = 20% off 🎁'],['',''],'','',{}],
+['reel',8,'50% 40%',['Tendance chrome nails','Chrome nails trend'],['La tendance qui explose cet hiver 🪩','The trend blowing up this winter 🪩'],['Effet miroir, finition parfaite 🪩\nVous oseriez ? Enregistrez pour votre prochain rendez-vous.','Mirror effect, flawless finish 🪩\nWould you dare? Save it for your next appointment.'],'#chromenails #tendance #nails2026','0:18',{}],
+['post',9,'50% 30%',['Avis client de la semaine','Client review of the week'],['',''],['« Accueil parfait, résultat sublime. Je ne vais plus ailleurs. » ★★★★★\nMerci Inès pour ce gentil mot 🤍\n\nVotre avis compte : lien en bio.','“Perfect welcome, stunning result. I won\'t go anywhere else.” ★★★★★\nThank you Inès 🤍\n\nYour review matters: link in bio.'],'#avisclient #merci #salondebeauté','',{}],
+['reel',11,'50% 50%',['Ombré sunset en 4 étapes','Sunset ombré in 4 steps'],['Du rose au orange en 4 étapes 🌅','Pink to orange in 4 steps 🌅'],['Un dégradé qui fait voyager 🌅\nÉtape 1 base, 2 éponge, 3 fondu, 4 top coat.','A gradient that feels like holidays 🌅\nStep 1 base, 2 sponge, 3 blend, 4 top coat.'],'#ombrenails #sunsetnails #tuto','0:25',{}],
+['story',1,'50% 50%',['Offre fidélité −20 %','Loyalty offer 20% off'],['Votre 5e visite à −20 %','Your 5th visit at 20% off'],['',''],'','',{}],
+['post',0,'30% 60%',['3 conseils pour des sourcils parfaits','3 tips for perfect brows'],['',''],['3 gestes simples pour des sourcils parfaits 👇\n1. Brossez-les chaque matin\n2. Une goutte d\'huile de ricin le soir\n3. Brow lift toutes les 6 à 8 semaines\n\nEnregistrez ce post 📌','3 simple steps for perfect brows 👇\n1. Brush them every morning\n2. A drop of castor oil at night\n3. Brow lift every 6 to 8 weeks\n\nSave this post 📌'],'#conseilsbeauté #sourcils #browcare','',{}],
+['reel',10,'50% 50%',['Visite du salon','Salon tour'],['Bienvenue chez sofiabk ☕','Welcome to sofiabk ☕'],['Cabines cocooning, lumière douce et café offert ☕\nVenez nous rendre visite !','Cosy rooms, soft light and free coffee ☕\nCome and visit us!'],'#salontour #institutdebeauté','0:20',{}],
+['story',2,'30% 50%',['Planning de la semaine','This week\'s schedule'],['Plus que 3 places cette semaine','Only 3 spots left this week'],['',''],'','',{}],['reel',0,'50% 50%',['Avant / après lash lift','Lash lift before / after'],['Un regard ouvert, sans mascara','Wide-open eyes, no mascara'],['Le lash lift qui vous fait gagner 10 minutes chaque matin ✨\nRehaussement + teinture, tenue 6 semaines.\n\n📍 Réservez via le lien en bio','The lash lift that saves you 10 minutes every morning ✨\nLift + tint, lasts 6 weeks.\n\n📍 Book via the link in bio'],'#lashlift #cils #avantapres','0:15',{}],
+['story',0,'50% 50%',['Boîte à questions cils','Lash question box'],['Une question sur vos cils ?','Any question about your lashes?'],['',''],'','',{}],
+['post',0,'50% 50%',['La carte des soins','Treatment menu'],['',''],['Nos soins signature, au même endroit 🤍\nBrow lift, lash lift, pose gel, soin visage.\n\nRéservation en 30 secondes, lien en bio.','Our signature treatments in one place 🤍\nBrow lift, lash lift, gel nails, facials.\n\nBook in 30 seconds, link in bio.'],'#tarifs #institutdebeauté #browlift #lashlift','',{}],
+['reel',0,'50% 50%',['3 erreurs qui abîment vos cils','3 mistakes that damage your lashes'],['3 erreurs qui abîment vos cils','3 mistakes that damage your lashes'],['Frotter, recourber, dormir maquillée : on arrête tout 🙅‍♀️\nEnregistrez pour ne pas oublier.','Rubbing, curling, sleeping in makeup: stop it all 🙅‍♀️\nSave this so you remember.'],'#conseilscils #lashcare #beautytips','0:20',{}],
+['story',0,'50% 50%',['Carte cadeau','Gift card'],['Offrez un moment','Give a moment'],['',''],'','',{}],
+['post',0,'50% 50%',['Brow lift ou lamination ?','Brow lift or lamination?'],['',''],['Brow lift ou lamination : lequel est fait pour vous ? 👇\nGlissez pour comparer, et dites-nous votre choix en commentaire.','Brow lift or lamination: which one is for you? 👇\nSwipe to compare and tell us your pick below.'],'#browlift #brow lamination #sourcils','',{}],
+['reel',0,'50% 50%',['ASMR soin visage','Facial ASMR'],['60 secondes de douceur','60 seconds of calm'],['Montez le son 🎧\nCrème, massage, masque : 60 secondes de pause.','Turn the sound on 🎧\nCream, massage, mask: a 60-second break.'],'#asmr #soinvisage #skincare','0:30',{}],
+['story',0,'50% 50%',['Coulisses de la semaine','This week behind the scenes'],['En coulisses','Behind the scenes'],['',''],'','',{}],
+['post',0,'50% 50%',['Rencontrez votre experte','Meet your expert'],['',''],['Derrière chaque regard, une experte 🤍\n8 ans d\'expérience en lash lift et brow design.\n\nUne question ? Écrivez-nous en DM.','Behind every look, an expert 🤍\n8 years of lash lift and brow design.\n\nQuestions? Send us a DM.'],'#rencontre #experte #lashartist','',{}],
+['reel',0,'50% 50%',['Routine du soir pour vos ongles','Evening nail routine'],['Le soir, 2 gestes','At night, 2 steps'],['Huile cuticules + crème mains : votre gel tient 1 semaine de plus 💛','Cuticle oil + hand cream: your gel lasts a week longer 💛'],'#nailcare #routine #gelnails','0:18',{}],
+['story',0,'50% 50%',['Vos mots','Your words'],['Vos mots','Your words'],['',''],'','',{}],
+['post',0,'50% 50%',['La carte cadeau des fêtes','Holiday gift card'],['',''],['Le cadeau qui fait toujours plaisir 🎁\nDe 30 € à 150 €, valable 1 an.\n\nCommandez en DM, on l\'emballe pour vous.','The gift that always lands 🎁\n€30 to €150, valid 1 year.\n\nOrder by DM, we wrap it for you.'],'#cartecadeau #noel #idéecadeau','',{}],
+['reel',0,'50% 50%',['Transformation sourcils en 15 s','Brow transformation in 15 s'],['Transformation en 15 s','Transformation in 15 s'],['Mapping, épilation, teinture : le avant / après qui parle tout seul ✨','Mapping, shaping, tint: the before / after that speaks for itself ✨'],'#browdesign #sourcils #transformation','0:15',{}],
+['story',0,'50% 50%',['Dernières places avant Noël','Last spots before Christmas'],['4 places restantes','4 spots left'],['',''],'','',{}],
+['post',0,'50% 50%',['Les teintes de l\'hiver','Winter shades'],['',''],['Bordeaux, lilas, champagne… 🍷\nVotre préférée pour les fêtes ? Dites-le en commentaire.','Burgundy, lilac, champagne… 🍷\nYour holiday favourite? Tell us below.'],'#nailcolors #hiver #nails2026','',{}]];
+const cimg=i=>`content/${L}/c-${i}.jpg`;const sbtn=()=>`<button class="snd" data-snd="1" aria-pressed="${!!S.snd}">${S.snd?'🔊 '+w('Son activé','Sound on'):'🔈 '+w('Activer le son','Turn sound on')}</button>`;
+const cvid=i=>`<video class="pi" src="content/${L}/c-${i}.mp4" poster="${cimg(i)}" autoplay muted loop playsinline data-v aria-label="${w('Aperçu vidéo','Video preview')}"></video>`;
+const plan=P15.map(([k,im,pos,t,hook,cap,tags,dur,st],i)=>({k,im,pos,t,hook,cap,tags,dur,st,d:k==='reel'?'TikTok + Instagram':'Instagram',h:{reel:'18:00',post:'19:00',story:'12:30'}[k],date:i+1}));
+const OBJ={aw:['Notoriété','Awareness'],en:['Engagement','Engagement'],cv:['Réservations','Bookings'],tr:['Confiance','Trust']};
+const PIL={res:['Résultats','Results'],bts:['Coulisses','Behind the scenes'],tip:['Conseils','Tips'],off:['Offres','Offers'],soc:['Preuve sociale','Social proof']};
+const BR=[
+{o:'aw',p:'res',kpi:['10k vues · 300 enregistrements · 10 réservations','10k views · 300 saves · 10 bookings'],prep:['Cliente volontaire (accord écrit), lumière face fenêtre, téléphone sur trépied à hauteur des yeux','Willing client (written consent), window light, phone on tripod at eye level'],s:[['0-2 s','Gros plan sourcils AVANT, texte « POV : tu as enfin des sourcils qui tiennent »','Close-up brows BEFORE, text “POV: your brows finally stay in place”'],['2-6 s','Application du produit lift, plan serré sur les mains (accéléré x2)','Lift product applied, tight shot on hands (2x speed)'],['6-10 s','Brossage + teinture, son ASMR du pinceau','Brushing + tint, brush ASMR sound'],['10-14 s','Transition clin d\'œil → APRÈS en lumière naturelle, regard caméra','Wink transition → AFTER in natural light, looking at camera'],['Fin','Texte « Brow lift 45 min · lien en bio »','Text “Brow lift 45 min · link in bio”']]},
+{o:'cv',p:'off',kpi:['Créneau rempli en moins de 2 h','Slot filled in under 2h'],prep:['Photo de la cabine vide, sticker lien Planity','Photo of the empty room, Planity link sticker'],s:[['Story 1','Photo cabine + « Demain 14h, une place s\'est libérée »','Room photo + “Tomorrow 2pm, a spot just opened”'],['Story 2','Liste des prestations possibles sur ce créneau (brow lift, pose gel)','Treatments that fit the slot (brow lift, gel nails)'],['Story 3','Sticker lien « Réserver » + compte à rebours','“Book” link sticker + countdown']]},
+{o:'en',p:'res',kpi:['50 commentaires · 40 enregistrements','50 comments · 40 saves'],prep:['3 photos de mains sur fond beige (tasse, pull en maille), teintes nude rosé et beige','3 hand photos on beige (mug, knit), pink and beige nudes'],s:[['Slide 1','Photo d\'ambiance + titre « Le nude de la saison »','Mood photo + title “Nude of the season”'],['Slide 2','Nude rosé : pour qui, avec quoi le porter','Pink nude: who it suits, what to wear it with'],['Slide 3','Nude beige : pour qui, avec quoi le porter','Beige nude: who it suits, what to wear it with'],['Slide 4','Question « Team rosé ou team beige ? » pour lancer les commentaires','Question “Team pink or team beige?” to drive comments']]},
+{o:'aw',p:'res',kpi:['25k vues · 800 enregistrements · 15 réservations','25k views · 800 saves · 15 bookings'],prep:['Téléphone fixé au-dessus de la table (vue du dessus), micro proche pour le son','Phone mounted above the table (top view), mic close for sound'],s:[['0-2 s','Ongles nus + texte « Une pose gel du début à la fin »','Bare nails + text “A full gel set, start to finish”'],['2-10 s','Préparation : lime, repousse-cuticules (son ASMR)','Prep: file, cuticle pusher (ASMR)'],['10-20 s','Base, couleur lilas, passage sous la lampe (cuts rapides sur le rythme)','Base, lilac colour, lamp (quick cuts on the beat)'],['20-28 s','Top coat + reflet brillant en lumière','Top coat + shiny reflection'],['28-30 s','Mains posées sur tissu lilas, texte « lien en bio »','Hands on lilac fabric, text “link in bio”']]},
+{o:'en',p:'off',kpi:['300 votes · 20 réponses en DM','300 votes · 20 DM replies'],prep:['2 photos ongles orange et lilas','2 photos orange and lilac nails'],s:[['Story 1','Sondage « Orange ou lilas ? »','Poll “Orange or lilac?”'],['Story 2 (24 h après)','Résultat + « La gagnante est à −10 % cette semaine »','Result + “The winner is 10% off this week”']]},
+{o:'tr',p:'tip',kpi:['30 enregistrements · 5 demandes de soin','30 saves · 5 facial requests'],prep:['Photo pendant le soin (avec accord), gants et produits visibles','Photo during the facial (with consent), gloves and products visible'],s:[['Slide 1','Photo soin + « Votre peau avant les fêtes »','Facial photo + “Your skin before the holidays”'],['Slide 2','Les 3 étapes du soin hydratant','The 3 steps of the hydrating facial'],['Slide 3','Pour quel type de peau','Which skin types it suits'],['Slide 4','Offre : diagnostic de peau offert','Offer: free skin check']]},
+{o:'tr',p:'bts',kpi:['8k vues · 20 nouveaux abonnés locaux','8k views · 20 new local followers'],prep:['Filmer à l\'ouverture : café, plantes, cabines, la gérante face caméra 3 s','Film at opening: coffee, plants, rooms, the owner on camera for 3s'],s:[['0-2 s','Clé dans la porte + texte « 7h45, le salon se réveille »','Key in the door + text “7:45am, the salon wakes up”'],['2-8 s','Lumières, café qui coule, plantes arrosées','Lights on, coffee pouring, plants watered'],['8-16 s','Préparation des cabines, serviettes pliées','Rooms prepared, towels folded'],['16-22 s','Gérante sourit à la caméra « On vous attend ! »','Owner smiles at camera “See you soon!”']]},
+{o:'cv',p:'off',kpi:['15 cartes scannées dans la semaine','15 cards scanned this week'],prep:['Photo de la carte de fidélité et du QR code','Photo of the loyalty card and QR code'],s:[['Story 1','« Saviez-vous ? 5e visite = −20 % »','“Did you know? 5th visit = 20% off”'],['Story 2','Comment scanner sa carte (vidéo 5 s)','How to scan your card (5s video)'],['Story 3','Lien « Réserver »','“Book” link']]},
+{o:'aw',p:'res',kpi:['15k vues · 400 partages','15k views · 400 shares'],prep:['Poudre chrome, lumière forte pour l\'effet miroir, fond holographique','Chrome powder, strong light for the mirror effect, holographic backdrop'],s:[['0-2 s','Ongles qui bougent dans la lumière + « La tendance qui explose cet hiver »','Nails moving in the light + “The trend blowing up this winter”'],['2-12 s','Étapes en 3 plans : base, poudre chrome, top coat','3 shots: base, chrome powder, top coat'],['12-18 s','Rotation de la main au ralenti, son tendance','Slow-motion hand turn, trending sound']]},
+{o:'tr',p:'soc',kpi:['+5 avis Google dans la semaine','+5 Google reviews this week'],prep:['Capture de l\'avis Google (prénom seulement), photo du résultat','Screenshot of the Google review (first name only), result photo'],s:[['Slide 1','Avis 5 étoiles mis en forme aux couleurs du salon','5-star review styled in salon colours'],['Slide 2','Photo du résultat de la cliente','Photo of the client\'s result'],['Slide 3','« Votre avis compte » + QR code avis','“Your review matters” + review QR code']]},
+{o:'en',p:'tip',kpi:['20k vues · 600 enregistrements','20k views · 600 saves'],prep:['Éponge, 2 vernis, plan du dessus, numéro de chaque étape à l\'écran','Sponge, 2 polishes, top view, step number on screen'],s:[['0-2 s','Résultat final + « Du rose au orange en 4 étapes »','Final result + “Pink to orange in 4 steps”'],['2-20 s','Étapes 1 à 4, un plan par étape','Steps 1 to 4, one shot each'],['20-25 s','Résultat devant un coucher de soleil','Result against a sunset']]},
+{o:'cv',p:'off',kpi:['8 réservations via le lien','8 bookings via the link'],prep:['Visuel noir et or de l\'offre','Black and gold offer visual'],s:[['Story 1','« Votre 5e visite à −20 % »','“Your 5th visit at 20% off”'],['Story 2','Avis d\'une cliente fidèle','A loyal client\'s review'],['Story 3','Lien « Réserver »','“Book” link']]},
+{o:'en',p:'tip',kpi:['100 enregistrements','100 saves'],prep:['Photo sourcils en gros plan, texte lisible sur chaque slide','Brow close-up, readable text on each slide'],s:[['Slide 1','« 3 gestes pour des sourcils parfaits »','“3 steps for perfect brows”'],['Slides 2-4','Un conseil par slide avec photo','One tip per slide with photo'],['Slide 5','« Enregistrez ce post »','“Save this post”']]},
+{o:'tr',p:'bts',kpi:['10k vues · 30 visites du profil vers Planity','10k views · 30 profile-to-Planity clicks'],prep:['Plan-séquence de l\'entrée jusqu\'à la cabine, stabilisateur','One continuous shot from entrance to room, gimbal'],s:[['0-3 s','Porte qui s\'ouvre + « Bienvenue chez sofiabk »','Door opens + “Welcome to sofiabk”'],['3-15 s','Accueil, espace café, cabines','Reception, coffee corner, rooms'],['15-20 s','Fin sur le fauteuil prêt + « Réservez via le lien en bio »','Ends on the ready chair + “Book via link in bio”']]},
+{o:'cv',p:'off',kpi:['3 créneaux remplis','3 slots filled'],prep:['Capture du planning de la semaine (créneaux libres surlignés)','Week schedule screenshot (free slots highlighted)'],s:[['Story 1','« Plus que 3 places cette semaine »','“Only 3 spots left this week”'],['Story 2','Créneaux jeudi et vendredi','Thursday and Friday slots'],['Story 3','Lien « Réserver »','“Book” link']]},
+{o:'aw',p:'res',kpi:['15k vues · 12 réservations','15k views · 12 bookings'],prep:['Même cliente, même lumière avant et après, accord écrit','Same client, same light before and after, written consent'],s:[['0-3 s','Gros plan cils AVANT','Lashes BEFORE close-up'],['3-10 s','Pose de la kératine, gestes lents','Keratin step, slow moves'],['10-15 s','APRÈS, la cliente ouvre les yeux','AFTER, the client opens her eyes']]},
+{o:'en',p:'tip',kpi:['40 questions reçues','40 questions received'],prep:['Photo cils en gros plan','Lash close-up photo'],s:[['Story 1','Sticker question « Une question sur vos cils ? »','Question sticker “Any question about your lashes?”'],['Story 2 (lendemain)','Réponses en vidéo, 3 questions','Video answers, 3 questions']]},
+{o:'cv',p:'off',kpi:['30 enregistrements · 6 réservations','30 saves · 6 bookings'],prep:['Prix à jour, photo d\'ambiance','Up-to-date prices, mood photo'],s:[['Slide 1','Carte des soins','Treatment menu'],['Slide 2','Les 2 soins les plus demandés','The 2 most-booked treatments'],['Slide 3','Lien de réservation','Booking link']]},
+{o:'en',p:'tip',kpi:['20k vues · 500 enregistrements','20k views · 500 saves'],prep:['Experte face caméra (ou mains seulement), 3 textes à l\'écran','Expert on camera (or hands only), 3 on-screen texts'],s:[['0-2 s','« 3 erreurs qui abîment vos cils »','“3 mistakes that damage your lashes”'],['2-16 s','Une erreur par plan, croix rouge','One mistake per shot, red cross'],['16-20 s','« Enregistrez ce reel »','“Save this reel”']]},
+{o:'cv',p:'off',kpi:['8 cartes vendues','8 gift cards sold'],prep:['Visuel de la carte cadeau','Gift card visual'],s:[['Story 1','« Offrez un moment »','“Give a moment”'],['Story 2','Montants 30, 50, 100 €','Amounts 30, 50, 100'],['Story 3','« Commandez en DM »','“Order by DM”']]},
+{o:'en',p:'tip',kpi:['60 commentaires','60 comments'],prep:['2 photos résultat, même angle','2 result photos, same angle'],s:[['Slide 1','Question « Brow lift ou lamination ? »','Question “Brow lift or lamination?”'],['Slides 2-3','Une technique par slide','One technique per slide'],['Slide 4','« Votre choix en commentaire »','“Your pick in the comments”']]},
+{o:'aw',p:'bts',kpi:['12k vues · 300 partages','12k views · 300 shares'],prep:['Micro proche, gestes lents, aucun bruit de fond','Mic close, slow moves, no background noise'],s:[['0-10 s','Crème sur la spatule, son ASMR','Cream on the spatula, ASMR sound'],['10-25 s','Massage en gros plan','Massage close-up'],['25-30 s','Texte « Réservez votre pause »','Text “Book your break”']]},
+{o:'tr',p:'bts',kpi:['900 vues de story','900 story views'],prep:['3 photos de la semaine','3 photos from the week'],s:[['Story 1','Collage de la semaine','Week collage'],['Story 2','Nouveaux produits','New products']]},
+{o:'tr',p:'soc',kpi:['+40 abonnés locaux','+40 local followers'],prep:['Portrait (ou mains) de l\'experte, 3 chiffres clés','Portrait (or hands) of the expert, 3 key facts'],s:[['Slide 1','« Rencontrez votre experte »','“Meet your expert”'],['Slides 2-3','Parcours et formations','Background and training'],['Slide 4','« Écrivez-nous en DM »','“Send us a DM”']]},
+{o:'en',p:'tip',kpi:['10k vues · 300 enregistrements','10k views · 300 saves'],prep:['Huile et crème sur fond clair','Oil and cream on a light background'],s:[['0-3 s','« Le soir, 2 gestes »','“At night, 2 steps”'],['3-12 s','Huile sur chaque ongle','Oil on each nail'],['12-18 s','Crème mains, résultat brillant','Hand cream, glossy result']]},
+{o:'tr',p:'soc',kpi:['+6 avis Google','+6 Google reviews'],prep:['3 avis Google récents (prénoms seulement)','3 recent Google reviews (first names only)'],s:[['Story 1','3 avis mis en forme','3 styled reviews'],['Story 2','QR code avis Google','Google review QR code']]},
+{o:'cv',p:'off',kpi:['10 cartes vendues','10 gift cards sold'],prep:['Visuel noir et or','Black and gold visual'],s:[['Slide 1','« La carte cadeau »','“The gift card”'],['Slide 2','Montants et validité','Amounts and validity'],['Slide 3','« Commandez en DM »','“Order by DM”']]},
+{o:'aw',p:'res',kpi:['18k vues · 10 réservations','18k views · 10 bookings'],prep:['Cliente volontaire, plan fixe sur trépied','Willing client, fixed tripod shot'],s:[['0-3 s','Sourcils AVANT','Brows BEFORE'],['3-12 s','Mapping et teinture en accéléré','Mapping and tint sped up'],['12-15 s','APRÈS, regard caméra','AFTER, looking at camera']]},
+{o:'cv',p:'off',kpi:['4 créneaux remplis','4 slots filled'],prep:['Dates disponibles avant Noël','Free dates before Christmas'],s:[['Story 1','« 4 places restantes »','“4 spots left”'],['Story 2','Dates 22, 23, 24 déc.','Dates Dec 22, 23, 24'],['Story 3','Lien « Réserver »','“Book” link']]},
+{o:'en',p:'res',kpi:['80 commentaires','80 comments'],prep:['Photo ongles + 6 pastilles de couleur','Nails photo + 6 colour swatches'],s:[['Slide 1','« Les teintes de l\'hiver »','“Winter shades”'],['Slides 2-4','Une teinte par slide','One shade per slide'],['Slide 5','« Votre préférée ? »','“Your favourite?”']]}];
+const stat=i=>i<9?'pub':(i<16||S.req['c'+i])?'prog':'val';
+const STL={pub:['Publié','Posted'],prog:['Programmé','Scheduled'],val:['À valider','To approve']};
+const clients=[['Léa D.',4],['Inès M.',2],['Sarah K.',5],['Nora B.',3],['Emma L.',1]];
+
+const tabsEl=$('tabs');
+const PK={starter:{n:'Starter',pr:79,lv:0,f:[['Réponses Instagram 24h/24','Instagram replies 24/7'],['Créneaux vides remplis','Empty slots filled'],['Rapport mensuel','Monthly report']]},
+essentiel:{n:'Essentiel',pr:129,lv:1,f:[['Tout le Starter','Everything in Starter'],['30 jours de reels, posts et stories','30 days of reels, posts and stories'],['Carte de fidélité','Loyalty card'],['Fiche Google et avis','Google profile and reviews']]},
+full:{n:'Full',pr:199,lv:2,f:[["Tout l'Essentiel",'Everything in Essentiel'],['Shooting photo dans votre salon','Photo shoot in your salon'],['Support prioritaire','Priority support']]}};
+const NEED={img:'essentiel',heart:'essentiel'};const lv=()=>PK[S.pack].lv;const locked=k=>NEED[k]&&PK[NEED[k]].lv>lv();
+const packSeg=()=>`<div class="pks" role="group" aria-label="Pack">${Object.entries(PK).map(([k,v])=>`<button data-pack="${k}" aria-pressed="${S.pack===k}">${v.n}<small>${v.pr} €</small></button>`).join('')}</div>`;
+const lockView=k=>{const need=NEED[k],P=PK[need];const prev=k==='img'?[0,3,2,8,9,10]:[7,11,19];return`<h2>${w(...TABS.find(t=>t[0]===k).slice(1))}</h2><div class="lockc"><div class="lockg">${prev.map(i=>`<span style="background-image:url(${cimg(i)})"></span>`).join('')}</div><div class="lockb"><span class="lk">🔒</span><b>${w('Inclus dans le pack','Included in the')} ${P.n}${w('',' pack')}</b><ul>${P.f.slice(1).map(x=>`<li>${w(...x)}</li>`).join('')}</ul><button class="btn" data-pack="${need}">${w('Voir avec','Switch to')} ${P.n} · ${P.pr} €${w(' / mois',' / month')}</button></div></div>`};
+function nav(){tabsEl.innerHTML=TABS.map(([k,f,e])=>`<button data-tab="${k}"${S.tab===k?' aria-current="page"':''}${locked(k)?' class="lkd"':''}><svg viewBox="0 0 24 24">${IC[k]}</svg>${w(f,e)}${locked(k)?'<i class="lki">🔒</i>':''}</button>`).join('')}
+
+const V={
+link:()=>{const C=[['ig','Instagram','@sofiabk',[w('Abonnés, portée, visites du profil et messages.','Followers, reach, profile visits and messages.')],1],['tt','TikTok','',[w('Abonnés, vues et likes de vos vidéos.','Followers, views and likes on your videos.')],0],['g','Google','',[w('Votre agenda Google et vos avis Google.','Your Google Calendar and Google reviews.')],0]];
+const LG={ig:'<span class="cl" style="background:linear-gradient(45deg,#f9ce34,#ee2a7b 50%,#6228d7)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg></span>',tt:'<span class="cl" style="background:#111"><svg viewBox="0 0 24 24" fill="#fff"><path d="M16.5 3c.3 2.2 1.6 3.6 3.8 3.8v3a7 7 0 0 1-3.8-1.2v6.2a5.6 5.6 0 1 1-5.6-5.6c.3 0 .6 0 .9.1v3.1a2.6 2.6 0 1 0 1.7 2.4V3h3z"/></svg></span>',g:'<span class="cl" style="background:#fff;border:1px solid var(--line)"><svg viewBox="0 0 24 24"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.4 14a6 6 0 0 1 0-3.9V7.5H3.1a10 10 0 0 0 0 9.1L6.4 14z"/><path fill="#EA4335" d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.5L6.4 10C7.2 7.8 9.4 6 12 6z"/></svg></span>',pl:'<span class="cl" style="background:#1d1d1b;color:#fff;font-weight:700">P</span>'};
+const on=k=>S.conn&&S.conn[k];
+return`<h2>${w('Vos connexions','Your connections')}</h2><p class="note" style="margin-top:-4px">${w('Connectez vos comptes une seule fois. Vos chiffres arrivent ensuite chaque jour dans votre rapport, sans rien faire.','Connect your accounts once. Your numbers then arrive in your report every day, with nothing to do.')}</p>
+<div class="list" style="margin-top:14px">${C.map(([k,n,acc,[d],c])=>{const ok=(c&&!S.igOff)||on(k);return`<div class="row cn">${LG[k]}<div class="x"><b style="font-weight:600">${n}</b><small>${ok?(acc||w('Compte connecté','Account connected')):d}</small>${ok?`<small class="cok">● ${w('Connecté','Connected')}</small>`:''}</div>${ok?`<button class="btn o sm" data-dis="${k}">${w('Déconnecter','Disconnect')}</button>`:`<button class="btn sm" data-con="${k}">${w('Connecter','Connect')}</button>`}</div>`}).join('')}
+<div class="row cn" style="flex-wrap:wrap">${LG.pl}<div class="x"><b style="font-weight:600">Planity</b><small>${w('Réservations et annulations, grâce à vos e-mails Planity.','Bookings and cancellations, from your Planity emails.')}</small><small class="cok">● ${w('Réception active','Receiving')}</small></div>
+<details style="flex-basis:100%"><summary class="note" style="cursor:pointer;margin:6px 0 0">${w('Comment l’activer (2 minutes)','How to turn it on (2 minutes)')}</summary><ol class="note" style="padding-left:18px;display:grid;gap:6px"><li>${w('Ouvrez la boîte mail qui reçoit les e-mails de Planity.','Open the mailbox that receives your Planity emails.')}</li><li>${w('Créez une règle de transfert automatique vers cette adresse :','Create a rule that forwards them automatically to this address:')}<br><code class="addr">planity+sofiabk@aestima-agency.fr</code></li><li>${w('C’est tout : la connexion passe en « Réception active » dès le premier e-mail.','That’s it: it shows “Receiving” as soon as the first email arrives.')}</li></ol></details></div></div>
+${S.connMsg?`<p class="note" role="status" style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px">${S.connMsg}</p>`:''}
+<p class="note">${w('Aestima lit uniquement vos statistiques. Nous ne publions jamais sans votre validation, et vous pouvez déconnecter un compte à tout moment.','Aestima only reads your statistics. We never post without your approval, and you can disconnect an account at any time.')}</p>`},
+home:()=>`<div class="card hero"><p>${w('Réservations ce mois-ci','Bookings this month')}</p><b>86</b><p>${w('+12 % par rapport au mois dernier','+12% vs last month')}</p></div>
+<div class="kpis" style="margin-top:10px">
+<div class="card kpi"><b>142</b><span>${w('messages répondus','messages answered')}</span><br><em>${w("dont 118 par l'assistant",'118 by the assistant')}</em></div>
+<div class="card kpi"><b>${w('4,9','4.9')} ★</b><span>${w('63 avis Google','63 Google reviews')}</span><br><em>${w('+9 ce mois','+9 this month')}</em></div>
+<div class="card kpi"><b>11 / 13</b><span>${w('créneaux vides remplis','empty slots filled')}</span></div>
+<div class="card kpi"><b>24</b><span>${w('cartes de fidélité actives','active loyalty cards')}</span></div></div>
+<h2>${w('À valider','To approve')}</h2><div class="list">${reqs.map(r=>reqRow(r)).join('')}</div>
+${lv()<1?'':`<h2>${w("Publié aujourd'hui",'Posted today')}</h2><div class="row"><span class="badge">Reel</span><span class="hth" style="background-image:url(${cimg(0)})"></span><div class="x">${w(...plan[0].t)}<small>${plan[0].d} · 18:00</small></div></div>`}`,
+cal:()=>`<h2>${w('Agenda','Calendar')}</h2><div class="days">${week.map((d,i)=>`<button data-day="${i}" aria-pressed="${S.day===i}">${w(...d)}<b>${14+i}</b></button>`).join('')}</div>
+<p class="note">${w("Vos réservations Planity (ou autre outil) s'affichent ici.",'Your Planity bookings (or any other tool) show up here.')}</p>
+<div class="list" style="margin-top:12px">${agenda[S.day].map(([h,s,c],i)=>s?`<div class="row"><span class="t">${h}</span><div class="x">${sv(s)}<small>${c}</small></div></div>`:`<div class="row free"><span class="t">${h}</span><div class="x">${w('Créneau libre','Free slot')}<small>${w('Story + alerte à vos clientes','Story + alert to your clients')}</small></div>${S.alert[S.day+'-'+i]?`<button class="btn" disabled>${w('Envoyée à 40 clientes ✓','Sent to 40 clients ✓')}</button>`:`<button class="btn" data-alert="${S.day}-${i}">${w("Envoyer l'alerte",'Send the alert')}</button>`}</div>`).join('')}</div>`,
+chat:()=>`<h2>${w('Messages Instagram','Instagram messages')}</h2><div class="list">${msgs.map(([n,m,s])=>`<div class="row"><div class="av" style="width:38px;height:38px;font-size:13px">${n[0]}</div><div class="x"><b style="font-weight:600">${n}</b><small>${w(...m)}</small></div><span class="badge${s==='ok'?' ok':''}">${s==='ok'?w('Réponse auto','Auto-reply'):w('À valider','To approve')}</span></div>`).join('')}</div>
+<h2>${w('Exemple de conversation','Sample conversation')}</h2><div class="card"><div class="chat"><p>${w('Bonjour, vous avez de la place samedi ?','Hi, any spot on Saturday?')}</p><p class="me">${w('Bonjour ! Oui, samedi à 14h ou 16h30. Réservez directement ici : planity.com/sofiabk 💅','Hi! Yes, Saturday at 2pm or 4:30pm. Book right here: planity.com/sofiabk 💅')}</p><small>${w("Répondu par l'assistant en 8 secondes",'Answered by the assistant in 8 seconds')}</small></div></div>`,
+img:()=>{const c=plan[S.cday],ci=S.cday,cs=stat(ci);const src=n=>`img/style-${n}.jpg`;const tag=k=>k==='reel'?'▶':k==='story'?'◎':'▢';const br=t=>t.replace(/\n/g,'<br>');
+const mon=w('déc.','Dec');const dl=i=>`${i+1} ${mon}`;
+const tabs=`<div class="seg" role="group"><button data-cv="cal" aria-pressed="${S.cv!=='grid'}">${w('Calendrier','Calendar')}</button><button data-cv="grid" aria-pressed="${S.cv==='grid'}">${w('Aperçu du profil','Profile preview')}</button></div>`;
+const head=`<h2>${w('Vos 30 jours de contenu','Your 30 days of content')}</h2><p class="note" style="margin-top:-4px">${w("Préparé pour sofiabk par l'équipe Aestima. Touchez un contenu pour le voir comme vos clientes.",'Prepared for sofiabk by the Aestima team. Tap a post to see it as your clients will.')}</p>${tabs}`;
+const sumP=plan.filter((p,i)=>stat(i)==='pub').length,sumS=plan.filter((p,i)=>stat(i)==='prog').length,sumV=plan.filter((p,i)=>stat(i)==='val').length;
+const sum=`<div class="sum"><span><i class="s-pub"></i>${sumP} ${w('publiés','posted')}</span><span><i class="s-prog"></i>${sumS} ${w('programmés','scheduled')}</span><span><i class="s-val"></i>${sumV} ${w('à valider','to approve')}</span></div>`;
+let body;
+if(S.cv==='grid'){const feed=plan.map((p,i)=>[p,i]).filter(([p])=>p.k!=='story').reverse();const hl=[[w('Créneaux','Slots'),1],[w('Sondages','Polls'),4],[w('Fidélité','Loyalty'),7],[w('Offres','Offers'),11],[w('Avis','Reviews'),25],[w('Cadeaux','Gifts'),19],[w('Coulisses','BTS'),22]];
+body=`<div class="igp"><div class="igh"><button class="iga ring" data-cday="7" aria-label="${w('Voir la story','View story')}">SB</button><div class="igs"><div><b>${feed.filter(([p,i])=>stat(i)==='pub').length+86}</b>posts</div><div><b>2 418</b>${w('abonnés','followers')}</div><div><b>312</b>${w('suivis','following')}</div></div></div>
+<p class="igb"><b>sofiabk</b><br><span class="mute">${w('Institut de beauté','Beauty salon')}</span><br>${w('Ongles · Cils · Sourcils · Soins visage','Nails · Lashes · Brows · Facials')} 💅<br>${w('Sur rendez-vous, du mardi au samedi','By appointment, Tuesday to Saturday')}<br>📍 ${w('Réservez ici','Book here')} 👇<br><a>planity.com/sofiabk</a></p>
+<div class="igbt"><span>${w('Modifier le profil','Edit profile')}</span><span>${w('Partager','Share')}</span><span>${w('Réserver','Book')}</span></div>
+<div class="hl">${hl.map(([n,m])=>`<button data-cday="${m}" aria-label="${n}"><i style="background-image:url(${cimg(m)})"></i>${n}</button>`).join('')}</div>
+<div class="igt"><span aria-current="true">▦</span><span>▶</span><span>☺</span></div>
+<div class="igg">${feed.map(([p,i])=>{const s=stat(i);return`<button data-cday="${i}" class="g-${s}" aria-label="${w(...p.t)}, ${w(...STL[s])}" style="background-image:url(${cimg(i)})">${p.k==='reel'?'<span class="gr">▶</span>':''}${s==='pub'?(p.k==='reel'?`<span class="gv">▷ ${p.st.v}</span>`:''):`<span class="gs">${s==='prog'?'🕒 '+dl(i):w('À valider','To approve')}</span>`}</button>`}).join('')}${['5','7'].map(n=>`<button class="g-pub old" data-cday="0" style="background-image:url(${src(n)})" aria-label="${w('Ancien post','Older post')}"></button>`).join('')}</div>
+<p class="note">${w('Les contenus programmés et à valider apparaissent en transparence, comme dans Later ou Planoly : vous voyez votre profil avant publication.','Scheduled and pending posts appear faded, like in Later or Planoly: you see your profile before anything goes live.')}</p></div>`}
+else body=`${sum}<div class="cg">${plan.map((p,i)=>{const s=stat(i);return`<button data-cday="${i}" aria-pressed="${ci===i}" aria-label="${dl(i)}: ${tl(p.k)}, ${w(...p.t)}, ${w(...STL[s])}" style="background-image:url(${cimg(i)})"><span class="dn">${i+1}</span><span class="ty">${tag(p.k)}</span><span class="sd s-${s}"></span></button>`}).join('')}</div>`;
+const b=BR[ci];const brief=`<div class="card brief"><div class="bh"><b>${w('Brief marketing','Marketing brief')}</b><span class="badge">${w(...OBJ[b.o])}</span><span class="badge">${w(...PIL[b.p])}</span></div>
+<h4>${c.k==='reel'?w('Script plan par plan','Shot-by-shot script'):c.k==='post'?w('Carrousel slide par slide','Carousel slide by slide'):w('Séquence de stories','Story sequence')}</h4>
+<ol class="scr">${b.s.map(([t,f,e])=>`<li><span>${t}</span>${w(f,e)}</li>`).join('')}</ol>
+<div class="bgrid"><div><h4>${w('À préparer','To prepare')}</h4><p>${w(...b.prep)}</p></div><div><h4>${w('Objectif chiffré','Target')}</h4><p>${w(...b.kpi)}</p></div>${c.cap[0]?`<div class="full"><h4>${w('Légende','Caption')}</h4><p>${br(w(...c.cap))}<br><em class="mute">${c.tags}</em></p></div>`:''}<div class="full"><h4>${w('Publication','Posting')}</h4><p>${dl(ci)} · ${c.h} · ${c.d}${c.k==='reel'?' · '+w('son tendance du moment','current trending sound'):''}</p></div></div></div>`;
+const mix={};BR.forEach(b=>mix[b.p]=(mix[b.p]||0)+1);const MC={res:'#25252F',off:'#8E97AD',tip:'#C5C6D9',bts:'#E3D0C9',soc:'#B9A39A'};
+const ring=(()=>{let a=0;const R=46,C=2*Math.PI*R;return`<svg viewBox="0 0 120 120" class="donut" aria-hidden="true">${Object.entries(mix).map(([k,v])=>{const l=v/BR.length*C;const o=`<circle cx="60" cy="60" r="${R}" fill="none" stroke="${MC[k]}" stroke-width="14" stroke-dasharray="${l-2} ${C}" stroke-dashoffset="${-a}" transform="rotate(-90 60 60)"/>`;a+=l;return o}).join('')}<text x="60" y="56" text-anchor="middle" class="dn1">30</text><text x="60" y="74" text-anchor="middle" class="dn2">${w('contenus','posts')}</text></svg>`})();
+const WK=[[w('Semaine 1','Week 1'),w('Visibilité','Visibility'),w('Reels avant / après pour toucher de nouvelles clientes','Before / after reels to reach new clients')],[w('Semaine 2','Week 2'),w('Confiance','Trust'),w('Avis, coulisses et conseils d\'experte','Reviews, behind the scenes and expert tips')],[w('Semaine 3','Week 3'),w('Fêtes','Holidays'),w('Cartes cadeaux et offres de saison','Gift cards and seasonal offers')],[w('Semaine 4','Week 4'),w('Agenda plein','Full agenda'),w('Dernières places et fidélité','Last spots and loyalty')]];
+const strat=`<div class="strat2"><div class="s2h"><span class="s2pill">${w('Décembre','December')} · 30 ${w('jours','days')}</span><h3>${w('Stratégie <i>30 jours</i>','<i>30-day</i> strategy')}</h3><p>${w('Remplir les jeudis et vendredis, et préparer les fêtes.','Fill Thursdays and Fridays, and get ready for the holidays.')}</p></div>
+<div class="s2g">${[['+20',w('avis Google','Google reviews')],['+300',w('abonnés locaux','local followers')],['90 %',w('créneaux jeu. / ven. remplis','Thu / Fri slots filled')]].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+<div class="s2m">${ring}<ul>${Object.entries(mix).map(([k,v])=>`<li><i style="background:${MC[k]}"></i>${w(...PIL[k])}<b>${Math.round(v/BR.length*100)} %</b></li>`).join('')}</ul></div>
+<ol class="s2w">${WK.map(([a,b,c])=>`<li><span>${a}</span><b>${b}</b><small>${c}</small></li>`).join('')}</ol>
+<div class="s2r">${[['▶','11 reels','18:00'],['▢','9 posts','19:00'],['◎','10 stories','12:30']].map(([i,a,b])=>`<span><em>${i}</em>${a}<small>${b}</small></span>`).join('')}</div></div>`;
+const st=c.st,hasSt=cs==='pub';
+const side=`<div class="ra"><span>♥<small>${hasSt&&st.l?st.l:''}</small></span><span>💬<small>${hasSt&&st.c?st.c:''}</small></span><span>↗</span><span>⋯</span></div>`;
+let prev;
+if(c.k==='post')prev=`<div class="pv post"><div class="pvh"><span class="pa">SB</span><b>sofiabk</b><small>⋯</small></div><div class="pi" style="background-image:url(${cimg(ci)})"></div><div class="pvb"><span>♡</span><span>💬</span><span>↗</span><span style="margin-left:auto">🔖</span></div>${hasSt?`<p class="lk"><b>${st.l} ${w("J'aime",'likes')}</b></p>`:''}<p><b>sofiabk</b> ${br(w(...c.cap))}<br><em>${c.tags}</em></p>${hasSt?`<p class="mute sm">${w('Voir les','View all')} ${st.c} ${w('commentaires','comments')}</p>`:''}</div>`;
+else if(c.k==='reel')prev=`<div class="pv tall reel">${cvid(ci)}${sbtn()}<div class="pbar"><i></i></div><div class="rtop"><b>Reels</b><span>📷</span></div>${side}<div class="cap"><div class="who"><span class="pa">SB</span><b>sofiabk</b><span class="fl">${w('Suivre','Follow')}</span></div><small>♪ ${w('son original','original audio')} · sofiabk</small></div></div>`;
+else{const poll=ci===4;prev=`<div class="pv tall story">${cvid(ci)}${sbtn()}<div class="segs">${[0,1,2].map(j=>`<i class="${j===0?'on':''}"></i>`).join('')}</div><div class="pvh in"><span class="pa">SB</span><b>sofiabk</b><small>${hasSt?w('il y a 2 h','2h ago'):''}</small></div><div class="rep">${w('Envoyer un message','Send message')}<span>♡ ↗</span></div></div>`}
+const stats=hasSt?`<div class="kst">${c.k==='reel'?`<div><b>${st.v}</b>${w('vues','views')}</div><div><b>${st.l}</b>likes</div><div><b>${st.s}</b>${w('enregistr.','saves')}</div>`:c.k==='post'?`<div><b>${st.l}</b>likes</div><div><b>${st.c}</b>${w('comment.','comments')}</div><div><b>${st.s}</b>${w('enregistr.','saves')}</div>`:`<div><b>${st.v}</b>${w('vues','views')}</div>${ci===4?`<div><b>58 %</b>${w('lilas','lilac')}</div>`:''}`}<div class="bk"><b>${st.b}</b>${w('réservations','bookings')}</div></div>`:'';
+const acts=cs==='val'?`<div class="acts" style="margin-top:12px"><button class="btn" data-ok="${ci}">${w('Valider et programmer','Approve and schedule')}</button><button class="btn o">${w('Demander une modif','Ask for a change')}</button></div>`:cs==='prog'?`<p class="note">🕒 ${w('Sera publié le','Goes live on')} ${dl(ci)} ${w('à','at')} ${c.h}</p>`:'';
+return head+strat+body+`<div class="pvw">${prev}<div class="card pinfo"><span class="badge st-${cs}">${w(...STL[cs])} · ${dl(ci)} · ${c.h}</span><h3 style="margin:10px 0 4px;font-size:20px">${w(...c.t)}</h3><p class="note" style="margin:0">${tl(c.k)} · ${c.d}${c.dur?' · '+c.dur:''}</p>${stats}${acts}</div></div>${brief}
+<h2>${w('Envoyez vos photos','Send your photos')}</h2><p class="note" style="margin:0">${w('Photos de vos prestations : on les transforme en reels et posts. Ou demandez un shooting dans votre salon.','Photos of your work: we turn them into reels and posts. Or book a photo shoot in your salon.')}</p>
+<label class="up">＋ ${w('Ajouter des photos','Add photos')}<input type="file" id="ph" accept="image/*" multiple></label>
+<div class="thumbs" id="thumbs">${S.photos.map(u=>`<img src="${u}" alt="${w('Photo ajoutée','Added photo')}">`).join('')}</div>
+${S.photos.length?`<p class="note">${w('Démo : les photos restent sur votre appareil.','Demo: photos stay on your device.')}</p>`:''}
+${lv()<2?`<button class="btn o" style="margin-top:12px;width:100%" data-pack="full">🔒 ${w('Shooting en salon : inclus dans Full','In-salon photo shoot: included in Full')}</button>`:`<button class="btn o" style="margin-top:12px;width:100%" id="shoot"${S.shoot?' disabled':''}>${S.shoot?w("Demande envoyée à l'équipe ✓ (démo)",'Request sent to the team ✓ (demo)'):w('Demander un shooting dans mon salon','Book a photo shoot in my salon')}</button>`}`},
+heart:()=>`<h2>${w('Carte de fidélité','Loyalty card')}</h2><div class="loyal"><b>sofiabk · ${w('fidélité','loyalty')}</b><div class="stamps"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></div><small>${w('5e visite : −20 % sur la prestation','5th visit: 20% off the treatment')}</small></div>
+<h2>${w('Vos clientes','Your clients')}</h2><div class="list">${clients.map(([n,v])=>`<div class="row"><div class="x">${n}<small>${v} / 5 ${w('visites','visits')}</small></div><div class="stamps">${[1,2,3,4,5].map(k=>`<i style="width:12px;height:12px;border-radius:50%;background:${k<=v?'#25252F':'#e4e4ec'}"></i>`).join('')}</div></div>`).join('')}</div>
+<h2>${w('Défi du mois','Challenge of the month')}</h2><div class="card"><b>${w('Parrainage','Referrals')}</b><p class="note" style="margin-top:4px">${w('Une cliente parraine une amie : un tampon offert à chacune. 6 parrainages ce mois.','A client refers a friend: both get a free stamp. 6 referrals this month.')}</p></div>`,
+chart:()=>{const b=[[w('Réservations','Bookings'),86,100],['Messages',142,160],[w('Avis Google','Google reviews'),9,12],[w('Créneaux remplis','Slots filled'),11,13]];const tr=[[w('juil.','Jul'),52],[w('août','Aug'),49],[w('sept.','Sep'),61],[w('oct.','Oct'),77],[w('nov.','Nov'),86]];return`<h2>${w('Rapport de novembre','November report')}</h2><div class="card"><div class="bars">${b.map(([l,v,m])=>`<div class="bar"><span>${l}</span><div><i style="width:${Math.round(v/m*100)}%"></i></div><b>${v}</b></div>`).join('')}</div></div>
+<div class="card money"><p>${w('Chiffre récupéré sur les créneaux vides','Revenue recovered from empty slots')}</p><b>≈ 605 €</b><p>${w('11 créneaux remplis × 55 € de panier moyen','11 slots filled × €55 average ticket')} · <em>${w('ce mois-ci','this month')}</em></p></div>
+<h2>${w('Réservations, 5 derniers mois','Bookings, last 5 months')}</h2><div class="card"><div class="trend">${tr.map(([m,v])=>`<div><b>${v}</b><i style="height:${Math.round(v/86*96)}px"></i>${m}</div>`).join('')}</div><p class="note">${w('De 52 à 86 réservations par mois en 5 mois (+65 %).','From 52 to 86 bookings a month in 5 months (+65%).')}</p></div>
+<h2>${w('Ce qui a le mieux marché','What worked best')}</h2><div class="list"><div class="row"><span class="badge">Reel</span><div class="x">${w('Avant / après brow lift','Brow lift before / after')}<small>${w('3 200 vues · 14 réservations','3,200 views · 14 bookings')}</small></div></div><div class="row"><span class="badge">Story</span><div class="x">${w('Créneau libre demain','Free slot tomorrow')}<small>${w('Rempli en 22 minutes','Filled in 22 minutes')}</small></div></div></div>
+<p class="note">${w("Rapport envoyé chaque mois par l'équipe Aestima.",'Report sent every month by the Aestima team.')}</p>`}};
+
+function reqRow(r){const st=S.req[r.id];return`<div class="row req" style="flex-wrap:wrap"><div class="x"><b style="font-weight:600">${r.n}</b> · DM Instagram<small>« ${w(...r.m)} »</small><small>${w('Proposé : ','Suggested: ')}${w(...r.p[0])} ${r.p[1]} · ${sv(r.p[2])}</small></div>${st?`<span class="badge ok">${st==='acc'?w('Acceptée ✓','Accepted ✓'):w('Refusée','Declined')}</span>`:`<div class="acts"><button class="btn" data-acc="${r.id}">${w('Accepter','Accept')}</button><button class="btn o" data-ref="${r.id}">${w('Refuser','Decline')}</button></div>`}</div>`}
+
+function statics(){document.documentElement.lang=L;document.title=w('Aestima, espace client (démo)','Aestima, client area (demo)');document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=w(...UI[el.dataset.t])});$('help').textContent=S.pack==='full'?(S.help?w('Réponse en moins de 2h ✓','Reply within 2h ✓'):w('Support prioritaire','Priority support')):(S.help?w('Réponse en moins de 24h ✓','Reply within 24h ✓'):w(...UI.hp));document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===L))}
+const PITCH={eb:['Démo interactive','Interactive demo'],h:["L'appli Aestima, côté salon.",'The Aestima app, salon side.'],p:["Tout ce qu'on gère pour votre salon, au même endroit. Touchez l'écran ou choisissez un écran ci-dessous.",'Everything we run for your salon, in one place. Tap the screen or pick a view below.'],
+it:{home:['Vos résultats du mois','Your results this month'],cal:['Créneaux vides et alertes','Empty slots and alerts'],chat:['Réponses Instagram automatiques','Automatic Instagram replies'],img:['30 jours de reels et posts prêts','30 days of ready reels and posts'],heart:['Carte de fidélité et clientes','Loyalty card and clients'],chart:['Rapport mensuel et chiffre récupéré','Monthly report and recovered revenue']},
+bk:['← Retour au site Aestima','← Back to the Aestima website'],sd:["Données d'exemple, salon fictif.",'Sample data, fictional salon.']};
+const SITE='https://claude.ai/artifact/JRQA7AHMefzsZtWzmFDGPZ';
+function pitch(){const on=!$('app').hidden;$('pitch').innerHTML=`<div class="logo"><b></b>aestima</div><span class="lchip"><i></i>${w(...PITCH.eb)}</span><h1>${w(...PITCH.h)}</h1><p>${w(...PITCH.p)}</p><ul>${TABS.map(([k,f,e])=>`<li><button data-go="${k}" aria-current="${on&&S.tab===k}"><span class="pi2"><svg viewBox="0 0 24 24">${IC[k]}</svg></span><span><b>${w(f,e)}</b><small>${w(...(PITCH.it[k]||['Instagram, TikTok, Google, Planity','Instagram, TikTok, Google, Planity']))}</small></span></button></li>`).join('')}</ul><div class="ppk"><b>${w('Comparez les packs','Compare the packs')}</b><div>${Object.entries(PK).map(([k,v])=>`<button data-pack="${k}" data-go2="1" aria-pressed="${S.pack===k}"><span>${v.n}</span><em>${v.pr} €<small>${w('/mois','/mo')}</small></em><small>${v.f.filter((x,j)=>v.lv===0||j>0).map(x=>w(...x)).join(' · ')}</small></button>`).join('')}</div></div><a class="back" href="${SITE}">${w(...PITCH.bk)}</a><p class="note" style="margin:0">${w(...PITCH.sd)}</p>`}
+const top0=()=>{scrollTo(0,0);const sc=$('screen');if(sc)sc.scrollTop=0};
+function enter(){$('login').hidden=true;$('app').hidden=false;tabsEl.hidden=false}
+function render(){setTimeout(()=>document.querySelectorAll('video[data-v]').forEach(v=>{v.muted=!S.snd;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})}),0);statics();pitch();$('view').innerHTML=`<div class="fade">${locked(S.tab)?lockView(S.tab):V[S.tab]()}</div>`;nav();const ph=$('ph');if(ph)ph.addEventListener('change',e=>{[...e.target.files].slice(0,8).forEach(f=>S.photos.push(URL.createObjectURL(f)));render()})}
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.lang){top.location.href='/lang?l='+d.lang+'&next=/app'}
+else if(d.pack){if(d.go2&&$('app').hidden)enter();S.pack=d.pack;render()}
+else if(d.tab){S.tab=d.tab;S.connMsg='';render();top0()}
+else if(d.con){S.conn=S.conn||{};S.conn[d.con]=1;S.connMsg=w('Démo : dans la vraie app, vous vous connectez sur la page officielle puis revenez ici.','Demo: in the real app, you log in on the official page and come back here.');render()}
+else if(d.dis){S.conn=S.conn||{};S.conn[d.dis]=0;if(d.dis==='ig')S.igOff=1;S.connMsg='';render()}
+else if(d.go){if($('app').hidden)enter();S.tab=d.go;render();top0()}
+else if(d.day){S.day=+d.day;render()}
+else if(d.alert){S.alert[d.alert]=1;render()}
+else if(d.acc){S.req[d.acc]='acc';render()}
+else if(d.ref){S.req[d.ref]='ref';render()}
+else if(d.cday){S.cday=+d.cday;render();const pv=document.querySelector('.pvw');if(pv&&S.cv==='grid')pv.scrollIntoView({behavior:'smooth',block:'start'})}
+else if(d.cv){S.cv=d.cv;render()}
+else if(d.ok){S.req['c'+d.ok]=1;render()}
+else if(d.snd){S.snd=!S.snd;const v=b.parentElement.querySelector('video');if(v){v.muted=!S.snd;if(S.snd){v.currentTime=0;v.play().catch(()=>{})}}b.setAttribute('aria-pressed',S.snd);b.textContent=S.snd?'🔊 '+w('Son activé','Sound on'):'🔈 '+w('Activer le son','Turn sound on')}
+else if(b.id==='shoot'){S.shoot=1;render()}
+else if(b.id==='help'){S.help=1;render()}});
+$('lf').addEventListener('submit',e=>{e.preventDefault();enter();render()});
+if(QP.get('tab')&&V[QP.get('tab')])S.tab=QP.get('tab');enter();render();
+}</script>
+</body>
+</html>
