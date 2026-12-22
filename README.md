@@ -32,17 +32,17 @@ There is no invitation screen yet: it needs a "choose your password" page first.
 - Signed-out visitors can only call `space_get`, `space_task`, `space_request` and `space_content`. Each checks the token. Hours, payments and hidden tasks are never returned.
 
 ## Demo vs live
-In demo mode the salon space (`/app`) shows the final client demo of December 21 from `public/espace/index.html` (Accueil, Agenda, Contenu, Suivi, Plus) with sample data. The client page follows the same design on real data, without Agenda until bookings are connected. Tycoon (`/admin`) and the client page (`/s/demo-0001-lumiere`) use the app's own pages.
+In demo mode the salon space (`/app`) shows the final client demo of December 21 from `public/espace/index.html` (Accueil, Agenda, Contenu, Suivi, Plus) with sample data. The client page has its own, more premium layout on real data, without Agenda until bookings are connected. Tycoon (`/admin`) and the client page (`/s/demo-0001-lumiere`) use the app's own pages.
 
 The app shows sample data (demo mode) until `LIVE_MODE=1` is set. Set it only once the Supabase project, migrations and keys are ready.
 
 ## Setup
-1. Create a Supabase project (free plan). In SQL editor, run the files in `supabase/migrations/` in order.
+1. The database is the Supabase project `aestima-app` (Paris). Its public address and key are in `src/lib/supabase/config.ts`. The files in `supabase/migrations/` are applied to it in order.
 2. Create your own user in Supabase Auth, then run:
    `update profiles set is_admin = true where id = '<your user id>';`
-3. Copy `.env.example` to `.env.local` and fill the 3 keys (Supabase > Project settings > API).
+3. To use another database (local tests), copy `.env.example` to `.env.local` and fill `APP_SUPABASE_URL` and `APP_SUPABASE_KEY`.
 4. `npm install` then `npm run dev`, open http://localhost:3000.
-5. Deploy: import the GitHub repo in Vercel, add the same 3 environment variables and `LIVE_MODE=1`.
+5. Deploy: import the GitHub repo in Vercel, add `LIVE_MODE=1` for Production. Previews stay on sample data.
 
 ## Connections (Instagram, TikTok, Google, Planity)
 - Owners tap "Connecter", log in on the platform, and come back to `/api/connect/<provider>/callback`.

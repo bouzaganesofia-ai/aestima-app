@@ -1,14 +1,12 @@
 import { connection } from "next/server";
 import { LangToggle } from "@/components/LangToggle";
 import { Brand } from "@/components/Brand";
-import { SetupNotice } from "@/components/SetupNotice";
-import { demoMode, supabaseReady } from "@/lib/supabase/server";
+import { demoMode } from "@/lib/supabase/server";
 import { getI18n } from "@/lib/i18n";
 import { signIn } from "./actions";
 
 export default async function Login({ searchParams }: PageProps<"/login">) {
   await connection();
-  if (!supabaseReady) return <SetupNotice />;
   const { lang, t } = await getI18n();
   const { error } = await searchParams;
   return (

@@ -4,9 +4,8 @@ import { AddTask } from "@/components/AddTask";
 import { AdminNav } from "@/components/AdminNav";
 import { Header } from "@/components/Header";
 import { Live } from "@/components/Live";
-import { SetupNotice } from "@/components/SetupNotice";
 import { TaskRow } from "@/components/TaskRow";
-import { liveConfig, supabaseReady } from "@/lib/supabase/server";
+import { liveConfig } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/session";
 import { getI18n } from "@/lib/i18n";
 import { addDays, parisToday } from "@/lib/dates";
@@ -18,7 +17,6 @@ const WEEK_HOURS = 20; // sofia's weekly time for Aestima
 // Tycoon: every task of every client, by urgency
 export default async function Tycoon({ searchParams }: PageProps<"/admin">) {
   await connection();
-  if (!supabaseReady) return <SetupNotice />;
   const { supabase, isAdmin } = await requireUser();
   if (!isAdmin) redirect("/app");
   const { lang, t } = await getI18n();

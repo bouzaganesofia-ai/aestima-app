@@ -12,6 +12,21 @@ const DOT = { published: "pub", approved: "prog", scheduled: "prog", pending: "v
 const monday = (iso: string) => addDays(iso, -((new Date(iso + "T12:00:00Z").getUTCDay() + 6) % 7));
 const image = (c: Item) => (c.media_url ? { backgroundImage: `url("${still(c.media_url)}")` } : undefined);
 
+export function Strip({ items, lang, today, words, onOpen }: { items: Item[]; lang: Lang; today: string; words: SpaceWords; onOpen: (id: string) => void }) {
+  const x = taskText[lang];
+  return (
+    <div className="sp-strip">
+      {items.map((c) => (
+        <button key={c.id} type="button" onClick={() => onOpen(c.id)}>
+          <span className="im" style={image(c)}><small>{words.kind[c.kind]}</small></span>
+          <b>{c.publish_on === today ? x.today : dayLabel(c.publish_on, x.locale)}</b>
+          <span className="st"><i className={DOT[c.status]} />{x.postStatus[c.status]}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function SpaceContent({ items, name, initials, lang, today, words, busy, open, setOpen, decide }: {
   items: Item[]; name: string; initials: string; lang: Lang; today: string; words: SpaceWords; busy: boolean; open: string | null; setOpen: (id: string | null) => void;
   decide: (id: string, decision: "approved" | "changes", feedback: string | undefined, after: () => void) => void;
@@ -22,10 +37,14 @@ export function SpaceContent({ items, name, initials, lang, today, words, busy, 
   const current = weeks.findIndex((d) => d >= monday(today));
   const [picked, setPicked] = useState<number | null>(null);
   const wk = Math.min(picked ?? (current < 0 ? weeks.length - 1 : current), weeks.length - 1);
-  const pending = items.filter((c) => c.status === "pending");
+  const waiting = items.filter((c) => c.status === "pending");
+  const pending = [...waiting.filter((c) => c.publish_on >= today), ...waiting.filter((c) => c.publish_on < today)];
   const day = (iso: string) => new Date(iso + "T12:00:00Z").toLocaleDateString(x.locale, { day: "numeric", month: "short", timeZone: "UTC" });
   const feed = items.filter((c) => c.kind !== "story").reverse();
   const at = items.findIndex((c) => c.id === open);
+  // After an answer, the next post to approve opens by itself
+  const others = pending.filter((c) => c.id !== open);
+  const upNext = others.find((c) => at >= 0 && c.publish_on >= items[at].publish_on) ?? others[0];
 
   return (
     <>
@@ -40,7 +59,7 @@ export function SpaceContent({ items, name, initials, lang, today, words, busy, 
           {pending[0] ? (
             <button type="button" className="sp-wait" onClick={() => setOpen(pending[0].id)}>
               <span className="th" style={image(pending[0])} />
-              <span><b>{x.waitingPosts(pending.length)}</b><small>{x.firstOut} {day(pending[0].publish_on)}</small></span>
+              <span><b>{x.waitingPosts(pending.length)}</b>{pending[0].publish_on >= today ? <small>{x.firstOut} {day(pending[0].publish_on)}</small> : null}</span>
               <i aria-hidden>›</i>
             </button>
           ) : <p className="empty">{x.allApproved}</p>}
@@ -51,15 +70,7 @@ export function SpaceContent({ items, name, initials, lang, today, words, busy, 
               <button type="button" aria-label={x.nextWeek} disabled={wk >= weeks.length - 1} onClick={() => setPicked(wk + 1)}>›</button>
             </div>
           </div>
-          <div className="sp-strip" key={wk}>
-            {items.filter((c) => monday(c.publish_on) === weeks[wk]).map((c) => (
-              <button key={c.id} type="button" onClick={() => setOpen(c.id)}>
-                <span className="im" style={image(c)}><small>{words.kind[c.kind]}</small></span>
-                <b>{c.publish_on === today ? x.today : dayLabel(c.publish_on, x.locale)}</b>
-                <span className="st"><i className={DOT[c.status]} />{x.postStatus[c.status]}</span>
-              </button>
-            ))}
-          </div>
+          <Strip key={wk} items={items.filter((c) => monday(c.publish_on) === weeks[wk])} lang={lang} today={today} words={words} onOpen={setOpen} />
         </>
       ) : (
         <>
@@ -79,7 +90,7 @@ export function SpaceContent({ items, name, initials, lang, today, words, busy, 
 
       {at >= 0 ? (
         <PostSheet
-          key={items[at].id} item={items[at]} lang={lang} words={words} busy={busy} close={() => setOpen(null)} decide={decide}
+          key={items[at].id} item={items[at]} lang={lang} words={words} busy={busy} close={() => setOpen(null)} decide={decide} left={others.length} answered={() => setOpen(upNext?.id ?? null)}
           prev={at > 0 ? () => setOpen(items[at - 1].id) : undefined} next={at < items.length - 1 ? () => setOpen(items[at + 1].id) : undefined}
         />
       ) : null}
@@ -87,8 +98,8 @@ export function SpaceContent({ items, name, initials, lang, today, words, busy, 
   );
 }
 
-function PostSheet({ item: c, lang, words, busy, close, prev, next, decide }: {
-  item: Item; lang: Lang; words: SpaceWords; busy: boolean; close: () => void; prev?: () => void; next?: () => void;
+function PostSheet({ item: c, lang, words, busy, close, answered, left, prev, next, decide }: {
+  item: Item; lang: Lang; words: SpaceWords; busy: boolean; close: () => void; answered: () => void; left: number; prev?: () => void; next?: () => void;
   decide: (id: string, decision: "approved" | "changes", feedback: string | undefined, after: () => void) => void;
 }) {
   const x = taskText[lang];
@@ -115,12 +126,13 @@ function PostSheet({ item: c, lang, words, busy, close, prev, next, decide }: {
         {c.owner_feedback ? <p className="notice">{words.yourRequest} {c.owner_feedback}</p> : null}
         {c.status === "pending" || c.status === "changes" ? (
           <div className="acts">
-            <button type="button" className="btn" disabled={busy} onClick={() => decide(c.id, "approved", undefined, close)}>{x.approve}</button>
+            <button type="button" className="btn" disabled={busy} onClick={() => decide(c.id, "approved", undefined, answered)}>{x.approve}</button>
             <button type="button" className="btn ghost" aria-expanded={asking} onClick={() => setAsking(!asking)}>{x.askChange}</button>
           </div>
         ) : null}
+        {left && c.status === "pending" && !asking ? <p className="sp-left">{x.leftAfter(left)}</p> : null}
         {asking ? (
-          <form className="stack" action={(f) => decide(c.id, "changes", String(f.get("feedback")), close)}>
+          <form className="stack" action={(f) => decide(c.id, "changes", String(f.get("feedback")), answered)}>
             <textarea name="feedback" rows={3} maxLength={500} defaultValue={c.owner_feedback ?? ""} placeholder={words.changePlaceholder} aria-label={x.askChange} required />
             <button className="btn" disabled={busy}>{words.send}</button>
           </form>

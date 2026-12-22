@@ -2,12 +2,12 @@
 
 import { useState, useTransition } from "react";
 import { contentAction, requestTask, taskAction } from "@/app/s/[token]/actions";
-import { dayLabel, shortDate } from "@/lib/dates";
+import { shortDate } from "@/lib/dates";
 import { taskText } from "@/lib/task-text";
 import type { ContentKind, Lang, SpaceData, SpaceTask, TaskStatus } from "@/lib/types";
 import { LangToggle } from "./LangToggle";
 import { still } from "./Media";
-import { SpaceContent } from "./SpaceContent";
+import { SpaceContent, Strip } from "./SpaceContent";
 import { SpaceFollowUp, type FollowTab } from "./SpaceFollowUp";
 import { NowCard } from "./NowCard";
 
@@ -27,7 +27,7 @@ const ICONS = {
 };
 const Icon = ({ k }: { k: keyof typeof ICONS }) => <svg viewBox="0 0 24 24" aria-hidden>{ICONS[k]}</svg>;
 
-// The client's app behind her private link. Same screens as the demo in public/espace, on real data.
+// The client's app behind her private link. Phone: photo header and a sheet. Computer: menu on the photo, content in a panel.
 export function Space({ data, token, lang, today, path, words }: { data: SpaceData; token: string; lang: Lang; today: string; path: string; words: SpaceWords }) {
   const x = taskText[lang];
   const [tab, setTab] = useState<Tab>("home");
@@ -59,52 +59,76 @@ export function Space({ data, token, lang, today, path, words }: { data: SpaceDa
   const past = ours.filter((k) => k.status === "done" && k.done_on).sort((a, b) => b.done_on!.localeCompare(a.done_on!));
   const homework = data.tasks.filter((k) => k.owner === "client");
   const review = open.filter((k) => k.status === "review");
-  const pending = data.content.filter((c) => c.status === "pending");
+  // What goes out next comes first, anything already late comes last
+  const waiting = data.content.filter((c) => c.status === "pending");
+  const pending = [...waiting.filter((c) => c.publish_on >= today), ...waiting.filter((c) => c.publish_on < today)];
+  const count = review.length + pending.length;
   const coming = data.content.filter((c) => c.publish_on >= today && c.status !== "published");
+  const current = open.find((k) => k.status !== "review");
+  const shortDay = (iso: string) => new Date(iso + "T12:00:00Z").toLocaleDateString(x.locale, { day: "numeric", month: "short", timeZone: "UTC" });
   const initials = data.business.name.split(/\s+/).map((p) => p[0] ?? "").join("").slice(0, 2).toUpperCase();
   const approve = (k: SpaceTask) => run(() => taskAction(token, k.id, "approve"));
 
   const tabs: [Tab, string][] = [["home", x.cHome], ["content", x.tabContent], ["track", x.followUp], ["more", x.cMore]];
 
-  return (
-    <div aria-busy={busy}>
-      <header className="sp-top">
-        <span className="sp-av" aria-hidden>{initials}</span>
-        <div><small>{x.hello}</small><strong>{data.business.name}</strong></div>
-        <a className="sp-help" href={INSTAGRAM} target="_blank" rel="noreferrer" aria-label={x.help}><Icon k="chat" /></a>
-      </header>
-      <div aria-live="polite">{error ? <p className="notice">{x.actionError}</p> : null}</div>
+  const openPost = (id: string) => { go("content"); setPost(id); };
 
+  return (
+    <div className="sp-app" data-tab={tab} aria-busy={busy}>
+      <div className="sp-bg" aria-hidden />
+      <aside className="sp-side">
+        <header className="sp-top">
+          <span className="brand"><span className="dot" aria-hidden />aestima</span>
+          <a className="sp-help" href={INSTAGRAM} target="_blank" rel="noreferrer" aria-label={x.help}><Icon k="chat" /></a>
+        </header>
+        <div className="sp-hi">
+          <p>{x.greeting}<em>{data.business.name}</em></p>
+          <span>{count ? x.heroWaiting(count) : x.allApproved}</span>
+        </div>
+        <nav className="sp-nav" aria-label={x.nav}>
+          {tabs.map(([k, label]) => (
+            <button key={k} type="button" aria-current={tab === k ? "page" : undefined} onClick={() => go(k)}><Icon k={k} />{label}</button>
+          ))}
+        </nav>
+      </aside>
+
+      <div className="sp-panel">
+      <div aria-live="polite">{error ? <p className="notice">{x.actionError}</p> : null}</div>
       <div className="sp-view" key={tab}>
         {tab === "home" ? (
           <>
             <h1 className="vh">{x.cHome}</h1>
-            <section className="sp-hero">
-              <p>{x.heroLabel}</p>
-              <b>{past.length}</b>
-              <span>{past.length ? x.heroSince(shortDate(past.at(-1)!.done_on!, x.locale)) : x.heroStart}</span>
-            </section>
-            <div className="sp-tri">
-              <div><b>{open.length}</b><span>{x.triOpen}</span></div>
-              <div><b>{review.length + pending.length}</b><span>{x.triApprove}</span></div>
-              <div><b>{coming.length}</b><span>{x.triNext}</span></div>
-            </div>
-            {open[0] ? (
+            {pending.length ? (
+              <button type="button" className="sp-todo" onClick={() => openPost(pending[0].id)}>
+                <span className="tx">
+                  <b>{x.waitingPosts(pending.length)}</b>
+                  {pending[0].publish_on >= today ? <small>{x.firstOut} {shortDay(pending[0].publish_on)}</small> : null}
+                  <span className="btn">{x.seeApprove}</span>
+                </span>
+                <span className="fan" aria-hidden>
+                  {pending.slice(0, 3).map((c) => <i key={c.id} style={c.media_url ? { backgroundImage: `url("${still(c.media_url)}")` } : undefined} />)}
+                </span>
+              </button>
+            ) : null}
+            {review.map((k) => <NowCard key={k.id} task={k} lang={lang} today={today} busy={busy} onApprove={() => approve(k)} slim />)}
+            {current ? (
               <>
                 <h2 className="sp-h">{x.onIt}</h2>
-                <NowCard task={open[0]} lang={lang} today={today} onOpen={() => go("track", "now")} />
+                <NowCard task={current} lang={lang} today={today} onOpen={() => go("track", "now")} />
               </>
             ) : null}
-            <h2 className="sp-h">{x.toApprove}</h2>
-            {review.map((k) => <NowCard key={k.id} task={k} lang={lang} today={today} busy={busy} onApprove={() => approve(k)} slim />)}
-            {pending.slice(0, 3).map((c) => (
-              <button key={c.id} type="button" className="sp-wait" onClick={() => { go("content"); setPost(c.id); }}>
-                <span className="th" style={c.media_url ? { backgroundImage: `url("${still(c.media_url)}")` } : undefined} />
-                <span><b>{c.title}</b><small>{dayLabel(c.publish_on, x.locale)} · {words.kind[c.kind]}</small></span>
-                <i aria-hidden>›</i>
+            {coming.length ? (
+              <>
+                <h2 className="sp-h">{x.comingUp}</h2>
+                <Strip items={coming.slice(0, 8)} lang={lang} today={today} words={words} onOpen={openPost} />
+              </>
+            ) : null}
+            {past.length ? (
+              <button type="button" className="sp-row sp-done" onClick={() => go("track", "past")}>
+                <span className="n">{past.length}</span>
+                <span><b>{x.heroLabel(past.length)}</b><small>{x.heroSince(shortDate(past.at(-1)!.done_on!, x.locale))}</small></span><i aria-hidden>›</i>
               </button>
-            ))}
-            {!review.length && !pending.length ? <p className="empty">{x.allApproved}</p> : null}
+            ) : null}
           </>
         ) : null}
 
@@ -133,12 +157,7 @@ export function Space({ data, token, lang, today, path, words }: { data: SpaceDa
           </>
         ) : null}
       </div>
-
-      <nav className="sp-nav" aria-label={x.nav}>
-        {tabs.map(([k, label]) => (
-          <button key={k} type="button" aria-current={tab === k ? "page" : undefined} onClick={() => go(k)}><Icon k={k} />{label}</button>
-        ))}
-      </nav>
+      </div>
     </div>
   );
 }

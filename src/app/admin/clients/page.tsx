@@ -3,8 +3,6 @@ import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { AdminNav } from "@/components/AdminNav";
 import { Header } from "@/components/Header";
-import { SetupNotice } from "@/components/SetupNotice";
-import { supabaseReady } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/session";
 import { getI18n } from "@/lib/i18n";
 import { parisToday, shortDate } from "@/lib/dates";
@@ -15,7 +13,6 @@ type Pay = { business_id: string; amount_eur: number; method: string; paid_on: s
 
 export default async function Clients({ searchParams }: PageProps<"/admin/clients">) {
   await connection();
-  if (!supabaseReady) return <SetupNotice />;
   const { supabase, isAdmin } = await requireUser();
   if (!isAdmin) redirect("/app");
   const { lang, t } = await getI18n();

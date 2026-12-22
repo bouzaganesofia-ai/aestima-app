@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Header } from "@/components/Header";
 import { Live } from "@/components/Live";
-import { SetupNotice } from "@/components/SetupNotice";
 import { Space } from "@/components/Space";
-import { createClient, liveConfig, supabaseReady } from "@/lib/supabase/server";
+import { createClient, liveConfig } from "@/lib/supabase/server";
 import { getI18n } from "@/lib/i18n";
 import { parisToday } from "@/lib/dates";
 import { taskText } from "@/lib/task-text";
@@ -14,7 +13,6 @@ export const metadata: Metadata = { robots: { index: false, follow: false }, ref
 
 export default async function ClientSpace({ params }: PageProps<"/s/[token]">) {
   await connection();
-  if (!supabaseReady) return <SetupNotice />;
   const { token } = await params;
   const { lang, t } = await getI18n();
   const x = taskText[lang];

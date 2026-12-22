@@ -4,8 +4,7 @@ import { redirect } from "next/navigation";
 import { Header } from "@/components/Header";
 import { Media } from "@/components/Media";
 import { OwnerNav } from "@/components/OwnerNav";
-import { SetupNotice } from "@/components/SetupNotice";
-import { demoMode, supabaseReady } from "@/lib/supabase/server";
+import { demoMode } from "@/lib/supabase/server";
 import { Espace } from "@/components/Espace";
 import { requireUser } from "@/lib/session";
 import { getI18n } from "@/lib/i18n";
@@ -16,7 +15,6 @@ import { approveAll, decide } from "./actions";
 
 export default async function OwnerHome({ searchParams }: PageProps<"/app">) {
   await connection();
-  if (!supabaseReady) return <SetupNotice />;
   const { supabase, isAdmin } = await requireUser();
   if (isAdmin) redirect("/admin");
   const { lang, t } = await getI18n();

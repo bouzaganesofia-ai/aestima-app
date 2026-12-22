@@ -6,10 +6,9 @@ import { AddTask } from "@/components/AddTask";
 import { AdminNav } from "@/components/AdminNav";
 import { Header } from "@/components/Header";
 import { Live } from "@/components/Live";
-import { SetupNotice } from "@/components/SetupNotice";
 import { ShareLink } from "@/components/ShareLink";
 import { TaskRow } from "@/components/TaskRow";
-import { liveConfig, supabaseReady } from "@/lib/supabase/server";
+import { liveConfig } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/session";
 import { getI18n } from "@/lib/i18n";
 import { monthLabel, parisDate, parisToday, shortDate } from "@/lib/dates";
@@ -19,7 +18,6 @@ import { planThisMonth } from "../../task-actions";
 
 export default async function Client({ params }: PageProps<"/admin/clients/[id]">) {
   await connection();
-  if (!supabaseReady) return <SetupNotice />;
   const { supabase, isAdmin } = await requireUser();
   if (!isAdmin) redirect("/app");
   const { id } = await params;

@@ -2,8 +2,7 @@ import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { Header } from "@/components/Header";
 import { OwnerNav } from "@/components/OwnerNav";
-import { SetupNotice } from "@/components/SetupNotice";
-import { demoMode, supabaseReady } from "@/lib/supabase/server";
+import { demoMode } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/session";
 import { getI18n } from "@/lib/i18n";
 import { currentBusiness, planityAddress } from "@/lib/business";
@@ -14,7 +13,6 @@ type Conn = { provider: string; account_name: string | null; status: string; las
 export default async function Connexions({ searchParams }: PageProps<"/app/connexions">) {
   await connection();
   if (demoMode) redirect("/app"); // the demo has no connections screen
-  if (!supabaseReady) return <SetupNotice />;
   const { supabase } = await requireUser();
   const { lang, t } = await getI18n();
   const biz = await currentBusiness(supabase);

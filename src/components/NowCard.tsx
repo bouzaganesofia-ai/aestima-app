@@ -16,7 +16,7 @@ export function Late({ task: k, lang }: { task: SpaceTask; lang: Lang }) {
   );
 }
 
-// The silk card: one task with its progress
+// One task with its progress. On silk when it needs the client's approval.
 export function NowCard({ task: k, lang, today, busy, slim, onApprove, onOpen }: { task: SpaceTask; lang: Lang; today: string; busy?: boolean; slim?: boolean; onApprove?: () => void; onOpen?: () => void }) {
   const x = taskText[lang];
   const n = k.due_on ? daysBetween(today, k.due_on) : -1;
@@ -37,7 +37,7 @@ export function NowCard({ task: k, lang, today, busy, slim, onApprove, onOpen }:
   );
   if (onOpen) return <button type="button" className="now" onClick={onOpen}>{inside}</button>;
   return (
-    <article className="now">
+    <article className={onApprove && k.status === "review" ? "now silk" : "now"}>
       {inside}
       {onApprove && k.status === "review" ? <button type="button" className="btn" disabled={busy} onClick={onApprove}>{x.approve}</button> : null}
     </article>
