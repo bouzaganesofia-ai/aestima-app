@@ -37,10 +37,9 @@ export default async function ClientSpace({ params }: PageProps<"/s/[token]">) {
     );
   }
   return (
-    <main className="wrap">
+    <main className="wrap sp">
       <Live config={liveConfig} token={token} />
-      <Header sub={space.business.name} lang={lang} path={path} />
-      <Space data={space} token={token} lang={lang} today={parisToday()} words={{ kind: t.kind, status: t.status, change: t.change, changePlaceholder: t.changePlaceholder, send: t.send, yourRequest: t.yourRequest }} />
+      <Space data={space} token={token} lang={lang} today={parisToday()} path={path} words={{ kind: t.kind, changePlaceholder: t.changePlaceholder, send: t.send, yourRequest: t.yourRequest }} />
     </main>
   );
 }

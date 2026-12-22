@@ -32,7 +32,7 @@ There is no invitation screen yet: it needs a "choose your password" page first.
 - Signed-out visitors can only call `space_get`, `space_task`, `space_request` and `space_content`. Each checks the token. Hours, payments and hidden tasks are never returned.
 
 ## Demo vs live
-In demo mode the salon space (`/app`) shows the full Aestima experience from `public/espace/index.html` (home, calendar, messages, 30-day content plan with strategy, profile preview, stories and videos with music, loyalty, report, connections) with sample data. Tycoon (`/admin`) and the client page (`/s/demo-0001-lumiere`) use the app's own pages.
+In demo mode the salon space (`/app`) shows the final client demo of December 21 from `public/espace/index.html` (Accueil, Agenda, Contenu, Suivi, Plus) with sample data. The client page follows the same design on real data, without Agenda until bookings are connected. Tycoon (`/admin`) and the client page (`/s/demo-0001-lumiere`) use the app's own pages.
 
 The app shows sample data (demo mode) until `LIVE_MODE=1` is set. Set it only once the Supabase project, migrations and keys are ready.
 

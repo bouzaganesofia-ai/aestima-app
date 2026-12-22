@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { LangToggle } from "@/components/Header";
+import { LangToggle } from "@/components/LangToggle";
 import { Brand } from "@/components/Brand";
 import { SetupNotice } from "@/components/SetupNotice";
 import { demoMode, supabaseReady } from "@/lib/supabase/server";
@@ -15,7 +15,6 @@ export default async function Login({ searchParams }: PageProps<"/login">) {
     <main className="wrap login">
       <div className="row between"><Brand /><LangToggle lang={lang} path="/login" /></div>
       <div className="stack" style={{ gap: 22 }}>
-        <div className="orb" aria-hidden />
         <div>
           <h1>{t.loginTitle}</h1>
           <p className="muted">{t.loginLead}</p>

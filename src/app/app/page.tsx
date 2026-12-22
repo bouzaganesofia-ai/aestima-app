@@ -20,8 +20,8 @@ export default async function OwnerHome({ searchParams }: PageProps<"/app">) {
   const { supabase, isAdmin } = await requireUser();
   if (isAdmin) redirect("/admin");
   const { lang, t } = await getI18n();
-  const { m, tab } = await searchParams;
-  if (demoMode) return <Espace lang={lang} pack="full" tab={typeof tab === "string" ? tab : undefined} />;
+  const { m } = await searchParams;
+  if (demoMode) return <Espace lang={lang} />;
   const month = monthRange(typeof m === "string" ? m : undefined, t.locale);
   const path = `/app${typeof m === "string" ? `?m=${m}` : ""}`;
 

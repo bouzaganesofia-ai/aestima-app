@@ -59,7 +59,7 @@ const DB: Record<string, Row[]> = {
   tasks: TASKS,
   client_links: [B1, "demo-0002-barber", "demo-0003-nails", "demo-0004-studio"].map((id) => ({ business_id: id, token: id, active: true, last_opened_at: null })),
   businesses: [
-    { id: B1, name: "Institut Lumière", type: "beauty", plan: "founding", city: "Lyon", instagram: "@institut.lumiere", booking_url: "https://www.planity.com/", created_at: "2026-12-01" },
+    { id: B1, name: "sofiabk", type: "beauty", plan: "founding", city: "Lyon", instagram: "@sofiabk", booking_url: "https://www.planity.com/", created_at: "2026-12-01" },
     { id: "demo-0002-barber", name: "Atelier Barbe & Co", type: "barber", plan: "founding", city: "Nantes", instagram: "@barbe.co", booking_url: null, created_at: "2026-12-03" },
     { id: "demo-0003-nails", name: "Nails by Inès", type: "beauty", plan: "essentiel", city: "Lille", instagram: "@nailsbyines", booking_url: null, created_at: "2026-12-05" },
     { id: "demo-0004-studio", name: "Studio Équilibre", type: "studio", plan: "full", city: "Bordeaux", instagram: "@studio.equilibre", booking_url: null, created_at: "2026-12-08" },
@@ -75,7 +75,7 @@ const DB: Record<string, Row[]> = {
     ),
   ],
   connections: [
-    { business_id: B1, provider: "instagram", account_name: "@institut.lumiere", status: "connected", last_sync_at: new Date().toISOString() },
+    { business_id: B1, provider: "instagram", account_name: "@sofiabk", status: "connected", last_sync_at: new Date().toISOString() },
     { business_id: B1, provider: "planity", account_name: null, status: "connected", last_sync_at: new Date().toISOString() },
   ],
   payments: [
