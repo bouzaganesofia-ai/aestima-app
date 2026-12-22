@@ -57,6 +57,7 @@ export type TaskPatch = Partial<Pick<Task, "status" | "due_on" | "delay_reason" 
 // What a private client link receives (see space_get in the migrations)
 export type SpaceTask = Pick<Task, "id" | "code" | "title" | "client_note" | "owner" | "status" | "due_on" | "original_due_on" | "delay_reason" | "requested_by_client" | "approved_by_client"> & { done_on: string | null };
 export type SpaceData = {
+  channel: string; // name of the live channel
   business: Pick<Business, "name" | "type">;
   tasks: SpaceTask[];
   content: Omit<ContentItem, "business_id">[];

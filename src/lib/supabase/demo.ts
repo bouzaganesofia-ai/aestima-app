@@ -106,6 +106,7 @@ function demoSpace(token: string) {
   const biz = DB.businesses.find((b) => b.id === token);
   if (!biz) return null;
   return {
+    channel: token,
     business: { name: biz.name, type: biz.type },
     tasks: DB.tasks.filter((k) => k.business_id === token && k.visible).map((k) => ({ ...k, done_on: k.done_at ? parisDate(String(k.done_at)) : null })),
     content: DB.content_items.filter((c) => c.business_id === token && c.status !== "draft"),
@@ -129,6 +130,13 @@ export function demoClient(role: "owner" | "admin") {
       if (t === "businesses" && role === "owner") return new Query("businesses").eq("id", B1);
       return new Query(t);
     },
-    rpc: async (fn: string, args?: Row) => ({ data: fn === "space_get" ? demoSpace(String(args?.p_token)) : null, error: null }),
+    rpc: async (fn: string, args?: Row) => ({
+      data: fn === "space_get" ? demoSpace(String(args?.p_business ?? B1))
+        : fn === "client_access" ? (args?.p_business === B1 ? [{ user_id: "demo-owner", email: "camille@exemple.fr", last_sign_in_at: `${addDays(T0, -1)}T09:00:00Z` }] : [])
+        : fn === "create_invite" ? "exemple"
+        : fn === "invite_info" ? { email: "camille@exemple.fr", salon: "sofiabk" }
+        : null,
+      error: null,
+    }),
   };
 }

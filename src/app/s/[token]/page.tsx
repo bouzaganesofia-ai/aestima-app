@@ -1,43 +1,26 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
-import { Header } from "@/components/Header";
-import { Live } from "@/components/Live";
+import { redirect } from "next/navigation";
 import { Space } from "@/components/Space";
-import { createClient, demoMode, liveConfig } from "@/lib/supabase/server";
+import { createClient, demoMode } from "@/lib/supabase/server";
 import { getI18n } from "@/lib/i18n";
 import { parisToday } from "@/lib/dates";
-import { taskText } from "@/lib/task-text";
 import type { SpaceData } from "@/lib/types";
 
-export const metadata: Metadata = { robots: { index: false, follow: false }, referrer: "no-referrer" };
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
-export default async function ClientSpace({ params }: PageProps<"/s/[token]">) {
+// Sample of the client's space, for the demo. Real salons sign in: the old links without a password lead to the login.
+export default async function SampleSpace({ params }: PageProps<"/s/[token]">) {
   await connection();
+  if (!demoMode) redirect("/app");
   const { token } = await params;
   const { lang, t } = await getI18n();
-  const x = taskText[lang];
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("space_get", { p_token: token });
-  if (error) throw new Error(error.message);
-  const space = data as SpaceData | null;
-  const path = `/s/${encodeURIComponent(token)}`;
-
-  if (!space) {
-    return (
-      <main className="wrap">
-        <Header lang={lang} path={path} />
-        <div className="card stack pk">
-          <h1>{x.closedTitle}</h1>
-          <p className="muted">{x.closedText}</p>
-          <a className="btn" href="https://ig.me/m/aestima.agency">{x.write}</a>
-        </div>
-      </main>
-    );
-  }
+  const { data } = await supabase.rpc("space_get", { p_business: token });
+  if (!data) redirect("/login");
   return (
     <main className="wrap sp">
-      <Live config={liveConfig} token={token} />
-      <Space data={space} demo={demoMode} token={token} lang={lang} today={parisToday()} path={path} words={{ kind: t.kind, changePlaceholder: t.changePlaceholder, send: t.send, yourRequest: t.yourRequest }} />
+      <Space data={data as SpaceData} sample lang={lang} today={parisToday()} path={`/s/${encodeURIComponent(token)}`} words={{ kind: t.kind, changePlaceholder: t.changePlaceholder, send: t.send, yourRequest: t.yourRequest }} />
     </main>
   );
 }

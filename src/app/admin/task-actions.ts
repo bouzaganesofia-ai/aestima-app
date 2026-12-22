@@ -1,7 +1,6 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/session";
 import { monthPlan } from "@/lib/catalog";
 import { parisDate, parisToday } from "@/lib/dates";
@@ -75,11 +74,31 @@ export async function planThisMonth(f: FormData) {
   refresh();
 }
 
-export async function renewLink(f: FormData) {
+export type InviteState = { error?: "email" | "team" | "other" | "failed"; token?: string; email?: string };
+
+// Returns the invitation's token, which is shown only this once.
+export async function invite(_: InviteState, f: FormData): Promise<InviteState> {
   const { supabase } = await requireAdmin();
-  const id = str(f, "business_id");
-  const token = Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("hex");
-  const { error } = await supabase.from("client_links").update({ token, active: true, last_opened_at: null }).eq("business_id", id);
+  const email = str(f, "email").toLowerCase();
+  const { data, error } = await supabase.rpc("create_invite", { p_business: str(f, "business_id"), p_email: email });
+  if (error) {
+    const known = { "invalid email": "email", "team email": "team", "other salon": "other" } as const;
+    return { error: known[error.message as keyof typeof known] ?? "failed", email };
+  }
+  refresh();
+  return { token: String(data), email };
+}
+
+export async function cancelInvite(f: FormData) {
+  const { supabase } = await requireAdmin();
+  const { error } = await supabase.from("invites").delete().eq("id", str(f, "id"));
   if (error) throw new Error(error.message);
-  redirect(`/admin/clients/${id}`);
+  refresh();
+}
+
+export async function removeAccess(f: FormData) {
+  const { supabase } = await requireAdmin();
+  const { error } = await supabase.from("members").delete().eq("business_id", str(f, "business_id")).eq("user_id", str(f, "user_id"));
+  if (error) throw new Error(error.message);
+  refresh();
 }

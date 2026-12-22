@@ -2,11 +2,11 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
+import { Access, type Invite, type Member } from "@/components/Access";
 import { AddTask } from "@/components/AddTask";
 import { AdminNav } from "@/components/AdminNav";
 import { Header } from "@/components/Header";
 import { Live } from "@/components/Live";
-import { ShareLink } from "@/components/ShareLink";
 import { TaskRow } from "@/components/TaskRow";
 import { liveConfig } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/session";
@@ -24,14 +24,20 @@ export default async function Client({ params }: PageProps<"/admin/clients/[id]"
   const { lang, t } = await getI18n();
   const x = taskText[lang];
 
-  const [{ data: b }, { data: k }, { data: l }] = await Promise.all([
+  const [{ data: b }, { data: k }, { data: l }, { data: m }, { data: v }] = await Promise.all([
     supabase.from("businesses").select("*").eq("id", id).maybeSingle(),
     supabase.from("tasks").select("*").eq("business_id", id).order("due_on").order("created_at"),
-    supabase.from("client_links").select("token,last_opened_at").eq("business_id", id).maybeSingle(),
+    supabase.from("client_links").select("last_opened_at").eq("business_id", id).maybeSingle(),
+    supabase.rpc("client_access", { p_business: id }),
+    supabase.from("invites").select("id,email,expires_at,used_at").eq("business_id", id).order("created_at"),
   ]);
   const biz = b as Business | null;
   if (!biz) notFound();
-  const link = l as { token: string; last_opened_at: string | null } | null;
+  const opened = (l as { last_opened_at: string | null } | null)?.last_opened_at;
+  const day = (iso: string) => shortDate(parisDate(iso), x.locale);
+  const now = new Date().toISOString();
+  const invites: Invite[] = ((v ?? []) as { id: string; email: string; expires_at: string; used_at: string | null }[])
+    .filter((i) => !i.used_at).map((i) => ({ id: i.id, email: i.email, until: i.expires_at > now ? day(i.expires_at) : null }));
   const tasks = (k ?? []) as Task[];
   const open = tasks.filter((i) => i.status !== "done");
   const done = tasks.filter((i) => i.status === "done" && i.done_at).sort((a, c) => c.done_at!.localeCompare(a.done_at!));
@@ -66,7 +72,7 @@ export default async function Client({ params }: PageProps<"/admin/clients/[id]"
             </section>
           </div>
           <div className="stack" style={{ gap: 18 }}>
-            {link ? <ShareLink key={link.token} lang={lang} name={biz.name} businessId={biz.id} url={`${origin}/s/${link.token}`} opened={link.last_opened_at ? shortDate(parisDate(link.last_opened_at), x.locale) : null} /> : null}
+            <Access lang={lang} name={biz.name} businessId={biz.id} origin={origin} members={(m ?? []) as Member[]} invites={invites} opened={opened ? day(opened) : null} />
             <form action={planThisMonth} className="card stack">
               <input type="hidden" name="business_id" value={biz.id} />
               <button className="btn">{x.planMonth}</button>

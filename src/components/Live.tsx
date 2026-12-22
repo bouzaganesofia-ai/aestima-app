@@ -7,9 +7,9 @@ import { createBrowserClient } from "@supabase/ssr";
 export type LiveConfig = { url: string; key: string } | null;
 
 // Reloads the page's data when something changes.
-// With a token (client page): listens to the private link's channel, which carries no data.
+// With a channel (client's space): listens to its own channel, which carries no data.
 // Without (Tycoon): listens to the tables as the signed-in user.
-export function Live({ config, token }: { config: LiveConfig; token?: string }) {
+export function Live({ config, channelName }: { config: LiveConfig; channelName?: string }) {
   const router = useRouter();
   const url = config?.url;
   const key = config?.key;
@@ -23,8 +23,8 @@ export function Live({ config, token }: { config: LiveConfig; token?: string }) 
       timer = setTimeout(() => router.refresh(), 150);
     };
     const supabase = createBrowserClient(url, key);
-    const channel = supabase.channel(token ? `space:${token}` : "tycoon");
-    if (token) {
+    const channel = supabase.channel(channelName ? `space:${channelName}` : "tycoon");
+    if (channelName) {
       channel.on("broadcast", { event: "changed" }, reload);
     } else {
       for (const table of ["tasks", "content_items"]) {
@@ -33,7 +33,7 @@ export function Live({ config, token }: { config: LiveConfig; token?: string }) 
     }
     let first = true;
     const join = async () => {
-      if (!token) await supabase.realtime.setAuth();
+      if (!channelName) await supabase.realtime.setAuth();
       if (stopped) return;
       channel.subscribe((status) => {
         // After a lost connection, catch up on what was missed
@@ -54,7 +54,7 @@ export function Live({ config, token }: { config: LiveConfig; token?: string }) 
       document.removeEventListener("visibilitychange", seen);
       supabase.removeChannel(channel);
     };
-  }, [url, key, token, router]);
+  }, [url, key, channelName, router]);
 
   return null;
 }

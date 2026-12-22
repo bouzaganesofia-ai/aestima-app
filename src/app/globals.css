@@ -324,3 +324,12 @@ body:has(.sp-app) .demo-banner { background: var(--steel); color: #2b2e36; text-
   .sp-sheet { inset: 0; margin: auto; height: fit-content; max-height: 92dvh; border-radius: 32px; }
 }
 @media (prefers-reduced-motion: reduce) { .sp-view, .late::after { animation: none; } .fan i { transition: none; } }
+
+/* Accounts: access card in Tycoon, choose-password page, preview note */
+.acc { display: grid; gap: 6px; padding: 12px 0; border-top: 1px solid rgba(80,40,55,.1); overflow-wrap: anywhere; }
+.acc details[open] { display: grid; gap: 10px; }
+.acc details > form { margin-top: 10px; }
+.chk { display: flex; align-items: center; gap: 10px; }
+.sp-set small { display: block; font-weight: 400; overflow-wrap: anywhere; }
+.sp-pre { border-radius: 0 0 18px 18px; position: relative; z-index: 1; padding: 10px 16px; background: var(--steel); color: #2b2e36; font-size: 13px; text-align: center; }
+.sp-pre a { font-weight: 600; text-decoration: underline; }

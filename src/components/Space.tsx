@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { contentAction, requestTask, taskAction } from "@/app/s/[token]/actions";
+import { contentAction, requestTask, taskAction } from "@/app/app/actions";
+import { signOut } from "@/app/login/actions";
 import { clientName } from "@/lib/catalog";
 import { shortDate } from "@/lib/dates";
 import { taskText } from "@/lib/task-text";
@@ -28,24 +29,30 @@ const ICONS = {
 };
 const Icon = ({ k }: { k: keyof typeof ICONS }) => <svg viewBox="0 0 24 24" aria-hidden>{ICONS[k]}</svg>;
 
-// The client's app behind her private link. Phone: photo header and a sheet. Computer: menu on the photo, content in a panel.
-export function Space({ data: saved, demo, token, lang, today, path, words }: { data: SpaceData; demo: boolean; token: string; lang: Lang; today: string; path: string; words: SpaceWords }) {
+// The client's app, behind her own login. With `sample` nothing is saved: sample page, and Aestima's preview of a client.
+// Phone: photo header and a sheet. Computer: menu on the photo, content in a panel.
+export function Space({ data: saved, sample, account, lang, today, path, words }: { data: SpaceData; sample?: boolean; account?: string; lang: Lang; today: string; path: string; words: SpaceWords }) {
   const x = taskText[lang];
   const [tab, setTab] = useState<Tab>("home");
   const [follow, setFollow] = useState<FollowTab>("now");
   const [post, setPost] = useState<string | null>(null); // open content item
   const [busy, start] = useTransition();
   const [error, setError] = useState(false);
-  // The sample page saves nothing, so its answers are kept here until the page is closed
-  const [sample, setSample] = useState(saved);
-  const data = demo ? sample : saved;
-  const setTask = (id: string, change: Partial<SpaceTask>) => demo && setSample((d) => ({ ...d, tasks: d.tasks.map((k) => (k.id === id ? { ...k, ...change } : k)) }));
+  // A sample saves nothing, so its answers are kept here until the page is closed or fresh data arrives
+  const [source, setSource] = useState(saved);
+  const [local, setLocal] = useState(saved);
+  if (source !== saved) {
+    setSource(saved);
+    setLocal(saved);
+  }
+  const data = sample ? local : saved;
+  const setTask = (id: string, change: Partial<SpaceTask>) => sample && setLocal((d) => ({ ...d, tasks: d.tasks.map((k) => (k.id === id ? { ...k, ...change } : k)) }));
 
   const run: Run = (job, after) => {
     setError(false);
     start(async () => {
       try {
-        await job();
+        if (!sample) await job();
         after?.();
       } catch {
         setError(true);
@@ -73,7 +80,7 @@ export function Space({ data: saved, demo, token, lang, today, path, words }: { 
   const current = open.find((k) => k.status !== "review");
   const shortDay = (iso: string) => new Date(iso + "T12:00:00Z").toLocaleDateString(x.locale, { day: "numeric", month: "short", timeZone: "UTC" });
   const initials = data.business.name.split(/\s+/).map((p) => p[0] ?? "").join("").slice(0, 2).toUpperCase();
-  const approve = (k: SpaceTask) => run(() => taskAction(token, k.id, "approve"), () => setTask(k.id, { status: "done", done_on: today, approved_by_client: true }));
+  const approve = (k: SpaceTask) => run(() => taskAction(k.id, "approve"), () => setTask(k.id, { status: "done", done_on: today, approved_by_client: true }));
 
   const tabs: [Tab, string][] = [["home", x.cHome], ["content", x.tabContent], ["track", x.followUp], ["more", x.cMore]];
 
@@ -147,8 +154,8 @@ export function Space({ data: saved, demo, token, lang, today, path, words }: { 
         {tab === "content" ? (
           <SpaceContent
             items={data.content} name={data.business.name} initials={initials} lang={lang} today={today} words={words} busy={busy} open={post} setOpen={setPost}
-            decide={(id, decision, feedback, after) => run(() => contentAction(token, id, decision, feedback), () => {
-              if (demo) setSample((d) => ({ ...d, content: d.content.map((c) => (c.id === id ? { ...c, status: decision, owner_feedback: feedback ?? null } : c)) }));
+            decide={(id, decision, feedback, after) => run(() => contentAction(id, decision, feedback), () => {
+              if (sample) setLocal((d) => ({ ...d, content: d.content.map((c) => (c.id === id ? { ...c, status: decision, owner_feedback: feedback ?? null } : c)) }));
               after();
             })}
           />
@@ -157,9 +164,9 @@ export function Space({ data: saved, demo, token, lang, today, path, words }: { 
         {tab === "track" ? (
           <SpaceFollowUp
             tab={follow} setTab={setFollow} open={open} past={past} homework={homework} lang={lang} today={today} busy={busy} approve={approve}
-            toggle={(k, done) => run(() => taskAction(token, k.id, done ? "check" : "uncheck"), () => setTask(k.id, { status: done ? "done" : "todo" }))}
-            ask={(text, after) => run(() => requestTask(token, text), () => {
-              if (demo) setSample((d) => ({ ...d, tasks: [...d.tasks, { ...d.tasks[0], id: `sample-${d.tasks.length}`, code: null, title: text, client_note: null, owner: "aestima", status: "todo", due_on: null, original_due_on: null, delay_reason: null, requested_by_client: true, approved_by_client: false, done_on: null }] }));
+            toggle={(k, done) => run(() => taskAction(k.id, done ? "check" : "uncheck"), () => setTask(k.id, { status: done ? "done" : "todo" }))}
+            ask={(text, after) => run(() => requestTask(text), () => {
+              if (sample) setLocal((d) => ({ ...d, tasks: [...d.tasks, { ...d.tasks[0], id: `sample-${d.tasks.length}`, code: null, title: text, client_note: null, owner: "aestima", status: "todo", due_on: null, original_due_on: null, delay_reason: null, requested_by_client: true, approved_by_client: false, done_on: null }] }));
               after();
             })}
           />
@@ -172,6 +179,7 @@ export function Space({ data: saved, demo, token, lang, today, path, words }: { 
             <button type="button" className="sp-row" onClick={() => go("track", "you")}><span className="pi"><Icon k="track" /></span><span><b>{x.moreAsk}</b><small>{x.moreAskSub}</small></span><i aria-hidden>›</i></button>
             <button type="button" className="sp-row" onClick={() => go("track", "past")}><span className="pi"><Icon k="content" /></span><span><b>{x.moreHistory}</b><small>{x.moreHistorySub}</small></span><i aria-hidden>›</i></button>
             <div className="sp-set"><span>{x.language}</span><LangToggle lang={lang} path={path} /></div>
+            {account ? <form action={signOut} className="sp-set"><span>{x.account}<small>{account}</small></span><button className="btn ghost sm">{x.signOut}</button></form> : null}
           </>
         ) : null}
       </div>

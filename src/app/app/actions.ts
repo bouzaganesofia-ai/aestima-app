@@ -1,28 +1,24 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { refresh } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 
-export async function decide(formData: FormData) {
+// The database functions find the salon of the signed-in person and check that the item belongs to it.
+async function call(fn: string, args: Record<string, unknown>) {
   const supabase = await createClient();
-  const decision = formData.get("decision") === "approved" ? "approved" : "changes";
-  const feedback = String(formData.get("feedback") ?? "").trim() || null;
-  const { error } = await supabase.rpc("decide_content", {
-    item: String(formData.get("id")),
-    decision,
-    feedback,
-  });
+  const { error } = await supabase.rpc(fn, args);
   if (error) throw new Error(error.message);
-  revalidatePath("/app");
+  refresh();
 }
 
-export async function approveAll(formData: FormData) {
-  const supabase = await createClient();
-  const ids = String(formData.get("ids") ?? "").split(",").filter(Boolean);
-  const results = await Promise.all(
-    ids.map((id) => supabase.rpc("decide_content", { item: id, decision: "approved", feedback: null })),
-  );
-  revalidatePath("/app");
-  const failed = results.filter((r) => r.error);
-  if (failed.length) throw new Error(`${failed.length} item(s) could not be approved`);
+export async function taskAction(id: string, action: "approve" | "check" | "uncheck") {
+  await call("space_task", { p_task: id, p_action: action });
+}
+
+export async function requestTask(text: string) {
+  await call("space_request", { p_text: text });
+}
+
+export async function contentAction(id: string, decision: "approved" | "changes", feedback?: string) {
+  await call("space_content", { p_item: id, p_decision: decision, p_feedback: feedback ?? null });
 }
