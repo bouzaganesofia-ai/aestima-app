@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { contentAction, requestTask, taskAction } from "@/app/s/[token]/actions";
+import { clientName } from "@/lib/catalog";
 import { shortDate } from "@/lib/dates";
 import { taskText } from "@/lib/task-text";
 import type { ContentKind, Lang, SpaceData, SpaceTask, TaskStatus } from "@/lib/types";
@@ -28,13 +29,17 @@ const ICONS = {
 const Icon = ({ k }: { k: keyof typeof ICONS }) => <svg viewBox="0 0 24 24" aria-hidden>{ICONS[k]}</svg>;
 
 // The client's app behind her private link. Phone: photo header and a sheet. Computer: menu on the photo, content in a panel.
-export function Space({ data, token, lang, today, path, words }: { data: SpaceData; token: string; lang: Lang; today: string; path: string; words: SpaceWords }) {
+export function Space({ data: saved, demo, token, lang, today, path, words }: { data: SpaceData; demo: boolean; token: string; lang: Lang; today: string; path: string; words: SpaceWords }) {
   const x = taskText[lang];
   const [tab, setTab] = useState<Tab>("home");
   const [follow, setFollow] = useState<FollowTab>("now");
   const [post, setPost] = useState<string | null>(null); // open content item
   const [busy, start] = useTransition();
   const [error, setError] = useState(false);
+  // The sample page saves nothing, so its answers are kept here until the page is closed
+  const [sample, setSample] = useState(saved);
+  const data = demo ? sample : saved;
+  const setTask = (id: string, change: Partial<SpaceTask>) => demo && setSample((d) => ({ ...d, tasks: d.tasks.map((k) => (k.id === id ? { ...k, ...change } : k)) }));
 
   const run: Run = (job, after) => {
     setError(false);
@@ -58,6 +63,7 @@ export function Space({ data, token, lang, today, path, words }: { data: SpaceDa
   const open = ours.filter((k) => k.status !== "done").sort((a, b) => RANK[a.status] - RANK[b.status] || (a.due_on ?? "9").localeCompare(b.due_on ?? "9"));
   const past = ours.filter((k) => k.status === "done" && k.done_on).sort((a, b) => b.done_on!.localeCompare(a.done_on!));
   const homework = data.tasks.filter((k) => k.owner === "client");
+  const part = homework.filter((k) => k.status !== "done");
   const review = open.filter((k) => k.status === "review");
   // What goes out next comes first, anything already late comes last
   const waiting = data.content.filter((c) => c.status === "pending");
@@ -67,7 +73,7 @@ export function Space({ data, token, lang, today, path, words }: { data: SpaceDa
   const current = open.find((k) => k.status !== "review");
   const shortDay = (iso: string) => new Date(iso + "T12:00:00Z").toLocaleDateString(x.locale, { day: "numeric", month: "short", timeZone: "UTC" });
   const initials = data.business.name.split(/\s+/).map((p) => p[0] ?? "").join("").slice(0, 2).toUpperCase();
-  const approve = (k: SpaceTask) => run(() => taskAction(token, k.id, "approve"));
+  const approve = (k: SpaceTask) => run(() => taskAction(token, k.id, "approve"), () => setTask(k.id, { status: "done", done_on: today, approved_by_client: true }));
 
   const tabs: [Tab, string][] = [["home", x.cHome], ["content", x.tabContent], ["track", x.followUp], ["more", x.cMore]];
 
@@ -83,7 +89,7 @@ export function Space({ data, token, lang, today, path, words }: { data: SpaceDa
         </header>
         <div className="sp-hi">
           <p>{x.greeting}<em>{data.business.name}</em></p>
-          <span>{count ? x.heroWaiting(count) : x.allApproved}</span>
+          <span>{count ? x.heroWaiting(count) : part.length ? x.heroPart(part.length) : past.length ? x.allApproved : x.heroNew}</span>
         </div>
         <nav className="sp-nav" aria-label={x.nav}>
           {tabs.map(([k, label]) => (
@@ -111,9 +117,15 @@ export function Space({ data, token, lang, today, path, words }: { data: SpaceDa
               </button>
             ) : null}
             {review.map((k) => <NowCard key={k.id} task={k} lang={lang} today={today} busy={busy} onApprove={() => approve(k)} slim />)}
+            {part.length ? (
+              <button type="button" className="sp-row sp-part" onClick={() => go("track", "you")}>
+                <span className="pi"><Icon k="track" /></span>
+                <span><b>{x.partCard(part.length)}</b><small>{clientName(part[0], lang)}</small></span><i aria-hidden>›</i>
+              </button>
+            ) : null}
             {current ? (
               <>
-                <h2 className="sp-h">{x.onIt}</h2>
+                <h2 className="sp-h">{current.status === "todo" ? x.nextStep : x.onIt}</h2>
                 <NowCard task={current} lang={lang} today={today} onOpen={() => go("track", "now")} />
               </>
             ) : null}
@@ -135,15 +147,21 @@ export function Space({ data, token, lang, today, path, words }: { data: SpaceDa
         {tab === "content" ? (
           <SpaceContent
             items={data.content} name={data.business.name} initials={initials} lang={lang} today={today} words={words} busy={busy} open={post} setOpen={setPost}
-            decide={(id, decision, feedback, after) => run(() => contentAction(token, id, decision, feedback), after)}
+            decide={(id, decision, feedback, after) => run(() => contentAction(token, id, decision, feedback), () => {
+              if (demo) setSample((d) => ({ ...d, content: d.content.map((c) => (c.id === id ? { ...c, status: decision, owner_feedback: feedback ?? null } : c)) }));
+              after();
+            })}
           />
         ) : null}
 
         {tab === "track" ? (
           <SpaceFollowUp
             tab={follow} setTab={setFollow} open={open} past={past} homework={homework} lang={lang} today={today} busy={busy} approve={approve}
-            toggle={(k, done) => run(() => taskAction(token, k.id, done ? "check" : "uncheck"))}
-            ask={(text, after) => run(() => requestTask(token, text), after)}
+            toggle={(k, done) => run(() => taskAction(token, k.id, done ? "check" : "uncheck"), () => setTask(k.id, { status: done ? "done" : "todo" }))}
+            ask={(text, after) => run(() => requestTask(token, text), () => {
+              if (demo) setSample((d) => ({ ...d, tasks: [...d.tasks, { ...d.tasks[0], id: `sample-${d.tasks.length}`, code: null, title: text, client_note: null, owner: "aestima", status: "todo", due_on: null, original_due_on: null, delay_reason: null, requested_by_client: true, approved_by_client: false, done_on: null }] }));
+              after();
+            })}
           />
         ) : null}
 

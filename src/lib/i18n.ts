@@ -22,8 +22,6 @@ const fr = {
   demoCockpit: "Cockpit",
   loginDemo: "Démo : n’importe quel e-mail ouvre l’espace d’un salon. Un e-mail qui commence par « admin » ouvre le cockpit.",
   // setup
-  setupTitle: "Configuration requise",
-  setupText: "Ajoutez les clés Supabase (ou DEMO_MODE=1 pour la démo), puis exécutez les fichiers de supabase/migrations. Voir le README.",
   // owner
   preparing: "Votre espace est en cours de préparation. Nous revenons vers vous très vite.",
   navContent: "Mon espace",
@@ -155,8 +153,6 @@ const en: Dict = {
   loginNoAccount: "No account yet? The Aestima team creates your access.",
   demoSalon: "Salon space",
   loginDemo: "Demo: any email opens a salon space. An email starting with “admin” opens the cockpit.",
-  setupTitle: "Setup required",
-  setupText: "Add the Supabase keys (or DEMO_MODE=1 for the demo), then run the files in supabase/migrations. See the README.",
   preparing: "Your space is being prepared. We’ll be in touch very soon.",
   navContent: "My space",
   navConnections: "Connections",

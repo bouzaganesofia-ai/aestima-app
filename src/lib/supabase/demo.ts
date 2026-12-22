@@ -1,5 +1,6 @@
 import "server-only";
 import { addDays, parisDate, parisToday } from "../dates";
+import { DEMO_CONTENT } from "./demo-content";
 
 // Sample data used when DEMO_MODE=1 and no Supabase project is set.
 // Lets anyone open the app and click around without a database.
@@ -8,27 +9,6 @@ type Row = Record<string, unknown>;
 const B1 = "demo-0001-lumiere";
 const month = new Date().toISOString().slice(0, 7);
 const d = (day: number) => `${month}-${String(day).padStart(2, "0")}`;
-
-const PLAN: [number, string, string, string, string, string?][] = [
-  // day, kind, title, media, status, caption
-  [1, "story", "Demain 14h00, une place vient de se libérer", "c-1.jpg", "published"],
-  [2, "post", "Le nude de la saison", "c-2.jpg", "published", "Rosé ou beige ? On a choisi la teinte avec votre carnation."],
-  [3, "reel", "Pose gel lilas en 30 secondes", "c-3.mp4", "published"],
-  [5, "post", "La couleur de la semaine", "c-5.jpg", "published"],
-  [6, "reel", "7h45, le salon se réveille", "c-6.mp4", "published"],
-  [8, "story", "Votre 5e visite vous attend", "c-7.jpg", "approved"],
-  [9, "reel", "Chrome nails, effet miroir", "c-8.mp4", "approved"],
-  [10, "post", "Avis de la semaine", "c-9.jpg", "approved"],
-  [12, "story", "-20 % sur votre 5e visite", "c-11.jpg", "pending"],
-  [13, "post", "3 gestes pour des sourcils parfaits", "c-12.jpg", "pending", "Swipe pour les 3 étapes. Enregistrez pour plus tard."],
-  [15, "story", "Plus que 3 places cette semaine", "c-14.jpg", "changes"],
-  [17, "post", "La carte des soins", "c-17.jpg", "pending", "Brow lift 55 € · Lash lift 65 € · Pose gel 49 €"],
-  [19, "reel", "60 secondes de douceur", "c-21.mp4", "pending"],
-  [22, "story", "La carte cadeau", "c-25.jpg", "pending"],
-  [24, "post", "Brow lift ou lamination ?", "c-24.jpg", "pending"],
-  [26, "post", "En coulisses", "c-26.jpg", "draft"],
-  [29, "post", "Les teintes de l’hiver", "c-29.jpg", "draft"],
-];
 
 const T0 = parisToday();
 // code or title, status, due (days from today), extra fields
@@ -65,10 +45,11 @@ const DB: Record<string, Row[]> = {
     { id: "demo-0004-studio", name: "Studio Équilibre", type: "studio", plan: "full", city: "Bordeaux", instagram: "@studio.equilibre", booking_url: null, created_at: "2026-12-08" },
   ],
   content_items: [
-    ...PLAN.map(([day, kind, title, media, status, caption], i) => ({
-      id: `demo-c${i}`, business_id: B1, publish_on: d(day), publish_at: kind === "story" ? "12:30:00" : kind === "reel" ? "18:00:00" : "19:00:00",
-      kind, title, caption: caption ?? null, media_url: `/demo/${media}`, status,
-      owner_feedback: status === "changes" ? "Mettre jeudi et vendredi plutôt que mercredi." : null,
+    // One post a day around today: published, then scheduled, then 4 to approve
+    ...DEMO_CONTENT.map(([kind, title, file, caption], i) => ({
+      id: `demo-c${i}`, business_id: B1, publish_on: addDays(T0, i - 13), publish_at: kind === "story" ? "12:30:00" : kind === "reel" ? "18:00:00" : "19:00:00",
+      kind, title, caption: caption || null, media_url: `/espace/content/fr/${file}`,
+      status: i < 13 ? "published" : i < 18 ? "approved" : i < 22 ? "pending" : "draft", owner_feedback: null,
     })),
     ...["demo-0002-barber", "demo-0003-nails", "demo-0004-studio"].flatMap((b, j) =>
       [14, 16, 18, 20, 23].map((day, k) => ({ id: `demo-x${j}${k}`, business_id: b, publish_on: d(day), publish_at: "18:00:00", kind: "post", title: "Post", caption: null, media_url: null, status: k < j + 1 ? "pending" : k === 4 && j === 0 ? "changes" : "approved", owner_feedback: null })),

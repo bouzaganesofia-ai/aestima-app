@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { Header } from "@/components/Header";
 import { Live } from "@/components/Live";
 import { Space } from "@/components/Space";
-import { createClient, liveConfig } from "@/lib/supabase/server";
+import { createClient, demoMode, liveConfig } from "@/lib/supabase/server";
 import { getI18n } from "@/lib/i18n";
 import { parisToday } from "@/lib/dates";
 import { taskText } from "@/lib/task-text";
@@ -37,7 +37,7 @@ export default async function ClientSpace({ params }: PageProps<"/s/[token]">) {
   return (
     <main className="wrap sp">
       <Live config={liveConfig} token={token} />
-      <Space data={space} token={token} lang={lang} today={parisToday()} path={path} words={{ kind: t.kind, changePlaceholder: t.changePlaceholder, send: t.send, yourRequest: t.yourRequest }} />
+      <Space data={space} demo={demoMode} token={token} lang={lang} today={parisToday()} path={path} words={{ kind: t.kind, changePlaceholder: t.changePlaceholder, send: t.send, yourRequest: t.yourRequest }} />
     </main>
   );
 }

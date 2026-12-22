@@ -50,6 +50,9 @@ const pad = (n: number) => String(n).padStart(2, "0");
 const isSunday = (iso: string) => new Date(iso + "T12:00:00Z").getUTCDay() === 0;
 
 // The tasks a client still needs in the month of `today`. `have` lists the plan keys that already exist.
+// French public holidays with a fixed date (month-day)
+const HOLIDAYS = new Set(["01-01", "05-01", "05-08", "07-14", "08-15", "11-01", "11-11", "12-25"]);
+
 export function monthPlan(biz: { id: string; plan: Plan; started: string }, today: string, have: Set<string>): NewTask[] {
   const [y, m] = today.split("-").map(Number);
   const [sy, sm, sd] = biz.started.slice(0, 10).split("-").map(Number);
@@ -64,7 +67,7 @@ export function monthPlan(biz: { id: string; plan: Plan; started: string }, toda
     if (have.has(key)) continue;
     let due = `${y}-${pad(m)}-${pad(e.week * 7 + 2 + (n % 5))}`;
     if (due <= today) due = addDays(today, 1 + (n % 6));
-    if (isSunday(due)) due = addDays(due, 1);
+    while (isSunday(due) || HOLIDAYS.has(due.slice(5))) due = addDays(due, 1);
     n++;
     const again = [...have].some((k) => k.startsWith(`${code}|`));
     out.push({ business_id: biz.id, code, plan_key: key, due_on: due, hours: again && e.next ? e.next : e.hours, needs_approval: Boolean(e.approval), owner: e.owner ?? "aestima" });
