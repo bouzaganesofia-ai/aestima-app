@@ -2,27 +2,22 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireUser } from "@/lib/session";
+import { requireAdmin } from "@/lib/session";
 import { demoMode } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
-
-async function requireAdmin() {
-  const ctx = await requireUser();
-  if (!ctx.isAdmin) throw new Error("Aestima team only");
-  return ctx;
-}
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 
-function done(): never {
-  revalidatePath("/admin");
+function done(path = "/admin/clients"): never {
+  revalidatePath("/admin", "layout");
   revalidatePath("/app");
-  redirect("/admin?saved=1");
+  redirect(`${path}?saved=1`);
 }
 
 export async function createBusiness(f: FormData) {
   const { supabase } = await requireAdmin();
+  const id = crypto.randomUUID();
   const { error } = await supabase.from("businesses").insert({
+    id,
     name: str(f, "name"),
     type: str(f, "type") || "beauty",
     plan: str(f, "plan") || "essentiel",
@@ -31,22 +26,7 @@ export async function createBusiness(f: FormData) {
     booking_url: str(f, "booking_url") || null,
   });
   if (error) throw new Error(error.message);
-  done();
-}
-
-export async function inviteOwner(f: FormData) {
-  const { supabase } = await requireAdmin();
-  if (demoMode) done();
-  const admin = createAdminClient();
-  const { data, error } = await admin.auth.admin.inviteUserByEmail(str(f, "email"), {
-    data: { full_name: str(f, "full_name") },
-  });
-  if (error) throw new Error(error.message);
-  const { error: e2 } = await supabase
-    .from("members")
-    .insert({ business_id: str(f, "business_id"), user_id: data.user.id, role: "owner" });
-  if (e2) throw new Error(e2.message);
-  done();
+  done(demoMode ? undefined : `/admin/clients/${id}`);
 }
 
 export async function addContent(f: FormData) {

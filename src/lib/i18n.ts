@@ -1,8 +1,8 @@
 import "server-only";
 import { cookies } from "next/headers";
-import type { BusinessType, ContentKind, ContentStatus } from "./types";
+import type { BusinessType, ContentKind, ContentStatus, Lang } from "./types";
 
-export type Lang = "fr" | "en";
+export type { Lang };
 export const LANG_COOKIE = "aestima-lang";
 
 const fr = {
@@ -17,39 +17,23 @@ const fr = {
   password: "Mot de passe",
   signIn: "Se connecter",
   loginError: "E-mail ou mot de passe incorrect.",
-  loginNoAccount: "Pas encore de compte ? Votre accès est créé par l’équipe Aestima.",
+  loginNoAccount: "Pas encore de compte ? Votre accès est créé par l’équipe Aestima. Mot de passe oublié ? Demandez-nous un nouveau lien.",
   demoSalon: "Espace salon",
   demoCockpit: "Cockpit",
   loginDemo: "Démo : n’importe quel e-mail ouvre l’espace d’un salon. Un e-mail qui commence par « admin » ouvre le cockpit.",
   // setup
-  setupTitle: "Configuration requise",
-  setupText: "Ajoutez les clés Supabase (ou DEMO_MODE=1 pour la démo), puis exécutez les fichiers de supabase/migrations. Voir le README.",
   // owner
   preparing: "Votre espace est en cours de préparation. Nous revenons vers vous très vite.",
   navContent: "Mon espace",
   navConnections: "Connexions",
-  contentTitle: "Vos contenus",
-  reels: "reels",
-  posts: "posts",
-  stories: "stories",
-  toApproveCount: "à valider",
   pendingNotice: (n: number) =>
     n === 1
       ? "1 contenu attend votre validation. Sans réponse sous 48 h, il est validé automatiquement."
       : `${n} contenus attendent votre validation. Sans réponse sous 48 h, ils sont validés automatiquement.`,
-  approveAll: "Tout valider",
-  prevMonth: "Mois précédent",
-  nextMonth: "Mois suivant",
-  planNotReady: "Le plan de ce mois n’est pas encore prêt. Il arrive en général autour du 25 du mois précédent.",
   clientsKpi: "Clients",
-  toDecide: "À valider",
-  approve: "Valider",
-  change: "Demander une modification",
-  changeAgain: "Modifier ma demande",
   changePlaceholder: "Ex. : mettre le prix à 45 €, choisir une autre photo…",
   send: "Envoyer",
   yourRequest: "Votre demande :",
-  monthGlance: "Le mois en un coup d’œil",
   // connections
   connTitle: "Vos connexions",
   connLead: "Connectez vos comptes une seule fois. Vos chiffres arrivent ensuite chaque jour dans votre rapport, sans rien faire.",
@@ -152,33 +136,20 @@ const en: Dict = {
   password: "Password",
   signIn: "Sign in",
   loginError: "Wrong email or password.",
-  loginNoAccount: "No account yet? The Aestima team creates your access.",
+  loginNoAccount: "No account yet? The Aestima team creates your access. Forgot your password? Ask us for a new link.",
   demoSalon: "Salon space",
   loginDemo: "Demo: any email opens a salon space. An email starting with “admin” opens the cockpit.",
-  setupTitle: "Setup required",
-  setupText: "Add the Supabase keys (or DEMO_MODE=1 for the demo), then run the files in supabase/migrations. See the README.",
   preparing: "Your space is being prepared. We’ll be in touch very soon.",
   navContent: "My space",
   navConnections: "Connections",
-  contentTitle: "Your content",
-  toApproveCount: "to approve",
   pendingNotice: (n: number) =>
     n === 1
       ? "1 item is waiting for your approval. Without an answer within 48 h, it is approved automatically."
       : `${n} items are waiting for your approval. Without an answer within 48 h, they are approved automatically.`,
-  approveAll: "Approve all",
-  prevMonth: "Previous month",
-  nextMonth: "Next month",
-  planNotReady: "This month’s plan isn’t ready yet. It usually arrives around the 25th of the previous month.",
   clientsKpi: "Clients",
-  toDecide: "To approve",
-  approve: "Approve",
-  change: "Ask for a change",
-  changeAgain: "Edit my request",
   changePlaceholder: "E.g. set the price to €45, use another photo…",
   send: "Send",
   yourRequest: "Your request:",
-  monthGlance: "The month at a glance",
   connTitle: "Your connections",
   connLead: "Connect your accounts once. Your numbers then arrive in your report every day, with nothing to do.",
   connOk: "Account connected. Your first numbers arrive within a few hours.",

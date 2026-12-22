@@ -3,7 +3,7 @@ export function Brand({ sub }: { sub?: string }) {
     <div className="brand">
       <span className="dot" aria-hidden />
       <span className="brand-txt">
-        <span>Aestima</span>
+        <span>aestima</span>
         {sub ? <span className="brand-sub">{sub}</span> : null}
       </span>
     </div>

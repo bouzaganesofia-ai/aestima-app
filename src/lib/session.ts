@@ -12,3 +12,9 @@ export async function requireUser() {
     .single();
   return { supabase, user: data.user, isAdmin: Boolean(profile?.is_admin), name: profile?.full_name ?? null };
 }
+
+export async function requireAdmin() {
+  const ctx = await requireUser();
+  if (!ctx.isAdmin) throw new Error("Aestima team only");
+  return ctx;
+}

@@ -1,13 +1,13 @@
 import { createServerClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
+import { demoMode, SUPABASE_KEY, SUPABASE_URL } from "./config";
 import { demoClient } from "./demo";
 
-const hasSupabase = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
-// The app runs on sample data until LIVE_MODE=1 is set (when the real Supabase database is ready).
-const flag = (v?: string) => ["1", "true", "yes"].includes(String(v ?? "").trim().toLowerCase());
-export const demoMode = flag(process.env.DEMO_MODE) || !flag(process.env.LIVE_MODE);
-export const supabaseReady = hasSupabase || demoMode;
+export { demoMode };
+
+// What the browser needs for live updates
+export const liveConfig = demoMode ? null : { url: SUPABASE_URL, key: SUPABASE_KEY };
 
 export async function createClient(): Promise<SupabaseClient> {
   const cookieStore = await cookies();
@@ -16,8 +16,8 @@ export async function createClient(): Promise<SupabaseClient> {
     return demoClient(role) as unknown as SupabaseClient;
   }
   return createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    SUPABASE_URL,
+    SUPABASE_KEY,
     {
       cookies: {
         getAll: () => cookieStore.getAll(),
