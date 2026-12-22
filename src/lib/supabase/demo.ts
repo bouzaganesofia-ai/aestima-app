@@ -1,4 +1,5 @@
 import "server-only";
+import { addDays, parisDate, parisToday } from "../dates";
 
 // Sample data used when DEMO_MODE=1 and no Supabase project is set.
 // Lets anyone open the app and click around without a database.
@@ -29,7 +30,34 @@ const PLAN: [number, string, string, string, string, string?][] = [
   [29, "post", "Les teintes de l’hiver", "c-29.jpg", "draft"],
 ];
 
+const T0 = parisToday();
+// code or title, status, due (days from today), extra fields
+const task = (i: number, b: string | null, what: { code: string } | { title: string }, status: string, due: number | null, extra: Row = {}): Row => ({
+  id: `demo-t${i}`, business_id: b, code: null, title: null, client_note: null, owner: "aestima", status,
+  due_on: due === null ? null : addDays(T0, due), original_due_on: null, delay_reason: null, hours: 1,
+  needs_approval: false, visible: true, requested_by_client: false, approved_by_client: false,
+  done_at: status === "done" && due !== null ? `${addDays(T0, due)}T10:00:00Z` : null, updated_at: "demo", ...what, ...extra,
+});
+const TASKS: Row[] = [
+  task(1, B1, { code: "content" }, "review", 2, { hours: 2.5, needs_approval: true }),
+  task(2, B1, { code: "gbp" }, "doing", 1, { hours: 3 }),
+  task(3, B1, { code: "shoot" }, "todo", 6, { hours: 3, original_due_on: addDays(T0, 2), delay_reason: "photos" }),
+  task(4, B1, { code: "report" }, "todo", 9, { hours: 0.75 }),
+  task(5, B1, { title: "Affiche pour la vitrine" }, "todo", null, { requested_by_client: true }),
+  task(6, B1, { code: "c_photos" }, "todo", 3, { owner: "client", hours: 0 }),
+  task(7, B1, { code: "c_access" }, "done", -20, { owner: "client", hours: 0 }),
+  task(8, B1, { code: "onboard" }, "done", -21, { hours: 2 }),
+  task(9, B1, { code: "style" }, "done", -18, { approved_by_client: true }),
+  task(10, B1, { code: "story" }, "done", -5, { hours: 0.5 }),
+  task(11, "demo-0002-barber", { code: "story" }, "todo", -1, { hours: 0.5 }),
+  task(12, "demo-0003-nails", { code: "reviews" }, "todo", 0, { hours: 0.25 }),
+  task(13, "demo-0004-studio", { code: "bot" }, "waiting", 4, { hours: 3 }),
+  task(14, null, { title: "Contenu @aestima.agency de la semaine" }, "todo", 3, { hours: 1.5 }),
+];
+
 const DB: Record<string, Row[]> = {
+  tasks: TASKS,
+  client_links: [B1, "demo-0002-barber", "demo-0003-nails", "demo-0004-studio"].map((id) => ({ business_id: id, token: id, active: true, last_opened_at: null })),
   businesses: [
     { id: B1, name: "Institut Lumière", type: "beauty", plan: "founding", city: "Lyon", instagram: "@institut.lumiere", booking_url: "https://www.planity.com/", created_at: "2026-12-01" },
     { id: "demo-0002-barber", name: "Atelier Barbe & Co", type: "barber", plan: "founding", city: "Nantes", instagram: "@barbe.co", booking_url: null, created_at: "2026-12-03" },
@@ -64,6 +92,7 @@ class Query {
   constructor(table: string) { this.rows = [...(DB[table] ?? [])]; }
   select() { return this; }
   eq(k: string, v: unknown) { this.rows = this.rows.filter((r) => r[k] === v); return this; }
+  neq(k: string, v: unknown) { this.rows = this.rows.filter((r) => r[k] !== v); return this; }
   gte(k: string, v: string) { this.rows = this.rows.filter((r) => String(r[k]) >= v); return this; }
   lt(k: string, v: string) { this.rows = this.rows.filter((r) => String(r[k]) < v); return this; }
   order(k: string, o?: { ascending?: boolean }) {
@@ -71,7 +100,7 @@ class Query {
     const keys = this.keys;
     this.rows.sort((a, b) => {
       for (const [key, asc] of keys) {
-        const x = String(a[key]), y = String(b[key]);
+        const x = String(a[key] ?? "~"), y = String(b[key] ?? "~"); // empty values last
         if (x !== y) return (x < y ? -1 : 1) * (asc ? 1 : -1);
       }
       return 0;
@@ -84,9 +113,22 @@ class Query {
   // Writes are ignored in demo mode
   insert() { return Promise.resolve({ data: null, error: null }); }
   upsert() { return Promise.resolve({ data: null, error: null }); }
+  update() { this.rows = []; return this; }
+  delete() { this.rows = []; return this; }
   then<T>(ok: (v: { data: Row[]; error: null }) => T) {
     return Promise.resolve({ data: this.n ? this.rows.slice(0, this.n) : this.rows, error: null }).then(ok);
   }
+}
+
+// Same shape as the space_get database function
+function demoSpace(token: string) {
+  const biz = DB.businesses.find((b) => b.id === token);
+  if (!biz) return null;
+  return {
+    business: { name: biz.name, type: biz.type },
+    tasks: DB.tasks.filter((k) => k.business_id === token && k.visible).map((k) => ({ ...k, done_on: k.done_at ? parisDate(String(k.done_at)) : null })),
+    content: DB.content_items.filter((c) => c.business_id === token && c.status !== "draft"),
+  };
 }
 
 export function demoClient(role: "owner" | "admin") {
@@ -106,6 +148,6 @@ export function demoClient(role: "owner" | "admin") {
       if (t === "businesses" && role === "owner") return new Query("businesses").eq("id", B1);
       return new Query(t);
     },
-    rpc: async () => ({ data: null, error: null }),
+    rpc: async (fn: string, args?: Row) => ({ data: fn === "space_get" ? demoSpace(String(args?.p_token)) : null, error: null }),
   };
 }

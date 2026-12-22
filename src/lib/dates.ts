@@ -16,3 +16,27 @@ export function dayLabel(iso: string, locale: string) {
 export function shortDate(iso: string, locale: string) {
   return new Date(iso + "T12:00:00Z").toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 }
+
+// Today's date in France, wherever the server runs
+export function parisToday() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date());
+}
+
+export function parisDate(timestamp: string) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date(timestamp));
+}
+
+export function addDays(iso: string, days: number) {
+  const d = new Date(iso + "T12:00:00Z");
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+export function daysBetween(from: string, to: string) {
+  return Math.round((Date.parse(to + "T12:00:00Z") - Date.parse(from + "T12:00:00Z")) / 864e5);
+}
+
+export function monthLabel(iso: string, locale: string) {
+  const s = new Date(iso.slice(0, 7) + "-01T12:00:00Z").toLocaleDateString(locale, { month: "long", year: "numeric", timeZone: "UTC" });
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}

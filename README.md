@@ -9,16 +9,30 @@ approve posts or ask for changes. The Aestima team manages every client from the
 - Vercel: hosting
 - n8n (later): Planity emails, Instagram DMs, review requests, monthly report
 
-## Screens (step 1)
+## Screens
 | Path | Who | What |
 | --- | --- | --- |
-| `/login` | everyone | email + password |
-| `/app` | salon owner | content plan by month, approve / ask for changes, "approve all" |
-| `/app/connexions` | salon owner | connect Instagram, TikTok, Google (official logins), Planity email forwarding address |
-| `/admin` | Aestima team | client list with pending items and payment status, create client, invite owner, add content, record a payment (cash, transfer) |
+| `/login` | Aestima team, salon owners with an account | email + password |
+| `/admin` | Aestima team | Tycoon: every task by urgency, client requests, delays, hours for the next 7 days |
+| `/admin/clients` | Aestima team | client list, new client, content, payments |
+| `/admin/clients/[id]` | Aestima team | one client: tasks, history, private link, "add this month's tasks" |
+| `/s/[token]` | the client, no password | follow-up page: tasks, delays, history, content to approve, requests |
+| `/app` | salon owner with an account | content plan by month |
+| `/app/connexions` | salon owner with an account | connect Instagram, TikTok, Google, Planity email forwarding address |
+
+There is no invitation screen yet: it needs a "choose your password" page first. Until then clients use their private link.
+
+## Live updates
+- Tycoon listens to `tasks` and `content_items` (Postgres changes, row level security applies).
+- A client page listens to the channel `space:<token>`. Database triggers send an empty "changed" message there, and the page reloads its data through `space_get(token)`. Supabase Realtime must allow public channels (the default).
+- Both pages also reload when they come back to the screen, and every minute.
+
+## Private links
+- One token per client in `client_links`. "Create a new link" replaces it, which closes the old one.
+- Signed-out visitors can only call `space_get`, `space_task`, `space_request` and `space_content`. Each checks the token. Hours, payments and hidden tasks are never returned.
 
 ## Demo vs live
-In demo mode the salon space (`/app`) shows the full Aestima experience from `public/espace/index.html` (home, calendar, messages, 30-day content plan with strategy, profile preview, stories and videos with music, loyalty, report, connections) with sample data. The cockpit (`/admin`) uses the app's own pages.
+In demo mode the salon space (`/app`) shows the full Aestima experience from `public/espace/index.html` (home, calendar, messages, 30-day content plan with strategy, profile preview, stories and videos with music, loyalty, report, connections) with sample data. Tycoon (`/admin`) and the client page (`/s/demo-0001-lumiere`) use the app's own pages.
 
 The app shows sample data (demo mode) until `LIVE_MODE=1` is set. Set it only once the Supabase project, migrations and keys are ready.
 
@@ -44,6 +58,7 @@ The app shows sample data (demo mode) until `LIVE_MODE=1` is set. Set it only on
 - `businesses`: one row per client, with `type` (beauty, barber, studio) and `plan`.
 - `members`: which user owns which business.
 - `content_items`: the content plan (date, time, reel/post/story, caption, media, status).
+- `tasks`: the work for each client. Names and the monthly plan come from `src/lib/catalog.ts`. A task moved later keeps its first date in `original_due_on`.
 - Owners can only change a status through `decide_content()` (approve or ask for changes).
 
 ## Next steps

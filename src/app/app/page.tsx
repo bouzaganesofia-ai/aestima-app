@@ -2,6 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { Header } from "@/components/Header";
+import { Media } from "@/components/Media";
 import { OwnerNav } from "@/components/OwnerNav";
 import { SetupNotice } from "@/components/SetupNotice";
 import { demoMode, supabaseReady } from "@/lib/supabase/server";
@@ -9,6 +10,7 @@ import { Espace } from "@/components/Espace";
 import { requireUser } from "@/lib/session";
 import { getI18n } from "@/lib/i18n";
 import { dayLabel, monthRange } from "@/lib/dates";
+import { taskText } from "@/lib/task-text";
 import type { Business, ContentItem } from "@/lib/types";
 import { approveAll, decide } from "./actions";
 
@@ -16,15 +18,15 @@ export default async function OwnerHome({ searchParams }: PageProps<"/app">) {
   await connection();
   if (!supabaseReady) return <SetupNotice />;
   const { supabase, isAdmin } = await requireUser();
+  if (isAdmin) redirect("/admin");
   const { lang, t } = await getI18n();
   const { m, tab } = await searchParams;
-  if (demoMode && !isAdmin) return <Espace lang={lang} pack="full" tab={typeof tab === "string" ? tab : undefined} />;
+  if (demoMode) return <Espace lang={lang} pack="full" tab={typeof tab === "string" ? tab : undefined} />;
   const month = monthRange(typeof m === "string" ? m : undefined, t.locale);
   const path = `/app${typeof m === "string" ? `?m=${m}` : ""}`;
 
   const { data: businesses } = await supabase.from("businesses").select("*").order("name");
   const list = (businesses ?? []) as Business[];
-  if (isAdmin && list.length !== 1) redirect("/admin");
   if (list.length === 0) {
     return (
       <main className="wrap">
@@ -35,6 +37,7 @@ export default async function OwnerHome({ searchParams }: PageProps<"/app">) {
   }
   const biz = list[0];
 
+  const { data: link } = await supabase.from("client_links").select("token").eq("business_id", biz.id).maybeSingle();
   const { data: rows } = await supabase
     .from("content_items")
     .select("*")
@@ -87,7 +90,7 @@ export default async function OwnerHome({ searchParams }: PageProps<"/app">) {
             <div className="rail">
               {toDecide.map((it) => (
                 <article key={it.id} className="card stack rc">
-                  <Media it={it} />
+                  <Media url={it.media_url} />
                   <div className="row between">
                     <span className="small muted">{dayLabel(it.publish_on, t.locale)} · {it.publish_at.slice(0, 5)} · {t.kind[it.kind]}</span>
                     <span className={`pill ${it.status}`}>{t.status[it.status]}</span>
@@ -125,7 +128,7 @@ export default async function OwnerHome({ searchParams }: PageProps<"/app">) {
             <div className="feed">
               {items.map((it) => (
                 <div key={it.id} className="fi" title={`${it.title} · ${t.status[it.status]}`}>
-                  <Media it={it} small />
+                  <Media url={it.media_url} small />
                   <span className="fd">{Number(it.publish_on.slice(8))}</span>
                   <span className={`fs ${it.status}`} aria-label={t.status[it.status]} />
                   {it.kind !== "post" ? <span className="fk" aria-label={t.kind[it.kind]}>{it.kind === "reel" ? "▶" : "◎"}</span> : null}
@@ -140,16 +143,7 @@ export default async function OwnerHome({ searchParams }: PageProps<"/app">) {
           </>
         ) : null}
       </section>
-      <OwnerNav active="contenus" labels={{ content: t.navContent, connections: t.navConnections }} />
+      <OwnerNav active="contenus" labels={{ content: t.navContent, connections: t.navConnections }} followUp={link ? { href: `/s/${link.token}`, label: taskText[lang].followUp } : undefined} />
     </main>
   );
-}
-
-function Media({ it, small }: { it: ContentItem; small?: boolean }) {
-  if (!it.media_url) return <div className="thumb ph" />;
-  if (/\.(mp4|mov|webm)$/i.test(it.media_url)) {
-    return <video className="thumb" src={it.media_url} poster={it.media_url.replace(/\.\w+$/, ".jpg")} muted loop playsInline autoPlay={!small} preload="none" />;
-  }
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img className="thumb" src={it.media_url} alt="" loading="lazy" />;
 }

@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
-import { Inter, Playfair_Display } from "next/font/google";
+import { Inter, Inter_Tight, Playfair_Display } from "next/font/google";
 import { getI18n } from "@/lib/i18n";
 import { demoMode } from "@/lib/supabase/server";
 import "./globals.css";
 
 const sans = Inter({ variable: "--font-sans", subsets: ["latin"] });
+const head = Inter_Tight({ variable: "--font-head", subsets: ["latin"] });
 const serif = Playfair_Display({ variable: "--font-serif", subsets: ["latin"], style: ["normal", "italic"] });
 
 export const metadata: Metadata = {
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "Aestima", statusBarStyle: "default" },
 };
 
-export const viewport: Viewport = { themeColor: "#fafaf9", width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#ffffff", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 // Reads the language cookie at request time: sets <html lang> and shows the demo banner
 async function LangAndBanner() {
@@ -31,7 +32,7 @@ async function LangAndBanner() {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" className={`${sans.variable} ${serif.variable}`}>
+    <html lang="fr" className={`${sans.variable} ${head.variable} ${serif.variable}`}>
       <body>
         <Suspense fallback={null}><LangAndBanner /></Suspense>
         {children}

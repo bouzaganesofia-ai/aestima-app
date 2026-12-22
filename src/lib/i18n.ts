@@ -1,8 +1,8 @@
 import "server-only";
 import { cookies } from "next/headers";
-import type { BusinessType, ContentKind, ContentStatus } from "./types";
+import type { BusinessType, ContentKind, ContentStatus, Lang } from "./types";
 
-export type Lang = "fr" | "en";
+export type { Lang };
 export const LANG_COOKIE = "aestima-lang";
 
 const fr = {
