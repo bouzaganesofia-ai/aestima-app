@@ -5,6 +5,7 @@ import { AdminNav } from "@/components/AdminNav";
 import { Header } from "@/components/Header";
 import { Live } from "@/components/Live";
 import { TaskRow } from "@/components/TaskRow";
+import { TimeStats } from "@/components/TimeStats";
 import { liveConfig } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/session";
 import { getI18n } from "@/lib/i18n";
@@ -26,10 +27,11 @@ export default async function Tycoon({ searchParams }: PageProps<"/admin">) {
 
   const today = parisToday();
   const end = addDays(today, 6);
-  const [{ data: b }, { data: o }, { data: d }] = await Promise.all([
+  const [{ data: b }, { data: o }, { data: d }, { data: s }] = await Promise.all([
     supabase.from("businesses").select("*").order("name"),
     supabase.from("tasks").select("*").neq("status", "done").order("due_on").order("created_at"),
     supabase.from("tasks").select("*").eq("status", "done").gte("done_at", addDays(today, -7)).order("done_at", { ascending: false }),
+    supabase.from("tasks").select("*").gte("spent_min", 1),
   ]);
   const clients = (b ?? []) as Business[];
   const mine = (l: unknown) => ((l ?? []) as Task[]).filter((k) => !only || (only === "own" ? !k.business_id : k.business_id === only));
@@ -80,6 +82,7 @@ export default async function Tycoon({ searchParams }: PageProps<"/admin">) {
             <AddTask lang={lang} today={today} clients={clients.map(({ id, name }) => ({ id, name }))} />
             <section className="card"><h2>{x.waitingFor}</h2>{waiting.length ? list(waiting) : <p className="muted">{x.nothing}</p>}</section>
             {homework.length ? <details className="card"><summary><h2>{x.clientPart} <span className="cnt">{homework.length}</span></h2></summary>{list(homework)}</details> : null}
+            {s ? <TimeStats tasks={mine(s)} clients={clients} month={today.slice(0, 7)} lang={lang} /> : null}
             {done.length ? <details className="card"><summary><h2>{x.doneLately} <span className="cnt">{done.length}</span></h2></summary>{list(done)}</details> : null}
           </div>
         </div>

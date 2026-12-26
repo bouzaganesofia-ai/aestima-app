@@ -50,9 +50,12 @@ export type Task = {
   approved_by_client: boolean;
   done_at: string | null;
   updated_at: string;
+  // Missing until migration 0008 is applied
+  spent_min?: number;
+  timer_started_at?: string | null;
 };
 export type NewTask = Pick<Task, "business_id" | "code" | "due_on" | "hours" | "needs_approval" | "owner"> & { plan_key: string };
-export type TaskPatch = Partial<Pick<Task, "status" | "due_on" | "delay_reason" | "title" | "client_note" | "visible" | "hours">>;
+export type TaskPatch = Partial<Pick<Task, "status" | "due_on" | "delay_reason" | "title" | "client_note" | "visible" | "hours" | "spent_min">>;
 
 // What a private client link receives (see space_get in the migrations)
 export type SpaceTask = Pick<Task, "id" | "code" | "title" | "client_note" | "owner" | "status" | "due_on" | "original_due_on" | "delay_reason" | "requested_by_client" | "approved_by_client"> & { done_on: string | null };

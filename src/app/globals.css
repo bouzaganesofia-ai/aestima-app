@@ -333,3 +333,30 @@ body:has(.sp-app) .demo-banner { background: var(--steel); color: #2b2e36; text-
 .sp-set small { display: block; font-weight: 400; overflow-wrap: anywhere; }
 .sp-pre { border-radius: 0 0 18px 18px; position: relative; z-index: 1; padding: 10px 16px; background: var(--steel); color: #2b2e36; font-size: 13px; text-align: center; }
 .sp-pre a { font-weight: 600; text-decoration: underline; }
+
+/* Timer, salon form and photos */
+.btn.run { background: var(--rose); font-variant-numeric: tabular-nums; }
+.ans { display: grid; gap: 14px; margin-top: 14px; }
+.ans dt { font-size: 13px; color: var(--muted); }
+.ans dd { white-space: pre-line; overflow-wrap: anywhere; }
+.sp-pics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 14px; }
+.sp-pics > * { position: relative; aspect-ratio: 1; border-radius: 14px; overflow: hidden; background: #fbeff1; }
+.sp-pics img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sp-pics button { position: absolute; right: 0; top: 0; min-width: 44px; height: 44px; padding: 0 10px; border: 0; background: none; color: #fff; font: inherit; font-size: 13px; font-weight: 600; text-shadow: 0 1px 5px rgba(0,0,0,.75); cursor: pointer; }
+.sp-pics button.on { inset: auto 6px 6px; border-radius: 99px; background: #a8324a; text-shadow: none; }
+.sp-add { width: 100%; min-height: 52px; align-items: center; margin: 18px 0 10px; color: #fff; }
+.sp-add.off { opacity: .6; }
+.sp-add input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.sp-add:focus-within { outline: 3px solid var(--titanium); outline-offset: 2px; }
+.sp-form { display: grid; gap: 22px; }
+.sp-form h1 { margin-bottom: -10px; }
+.sp-form label { display: block; font-size: 15.5px; font-weight: 600; color: var(--ink); }
+.sp-form label i { margin-left: 8px; font-style: normal; font-size: 12px; font-weight: 500; color: #a55c6c; }
+.sp-form small { display: block; margin: 2px 0 8px; font-size: 13px; color: var(--muted); }
+.sp-form input, .sp-form textarea { font-size: 16px; border-radius: 16px; resize: vertical; }
+.sp-form .acts { display: grid; gap: 8px; }
+.sp-form .acts .btn { min-height: 52px; align-items: center; }
+.hw-go { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 56px; padding: 0; border: 0; border-top: 1px solid var(--line); background: none; font: inherit; color: var(--ink); text-align: left; cursor: pointer; }
+.hw-go b, .hw-in { flex: none; font-size: 14px; font-weight: 600; color: #a55c6c; }
+.hw-in { margin-left: auto; min-height: 44px; padding: 0 0 0 10px; border: 0; background: none; font-family: inherit; cursor: pointer; }
+.sp-panel [role=status] .notice { margin-top: 8px; }

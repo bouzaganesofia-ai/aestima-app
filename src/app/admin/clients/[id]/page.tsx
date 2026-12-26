@@ -8,6 +8,8 @@ import { AdminNav } from "@/components/AdminNav";
 import { Header } from "@/components/Header";
 import { Live } from "@/components/Live";
 import { TaskRow } from "@/components/TaskRow";
+import { salonPhotos } from "@/lib/photos";
+import { formText, QUESTIONS, type SalonForm } from "@/lib/salon-form";
 import { liveConfig } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/session";
 import { getI18n } from "@/lib/i18n";
@@ -24,15 +26,20 @@ export default async function Client({ params }: PageProps<"/admin/clients/[id]"
   const { lang, t } = await getI18n();
   const x = taskText[lang];
 
-  const [{ data: b }, { data: k }, { data: l }, { data: m }, { data: v }] = await Promise.all([
+  const [{ data: b }, { data: k }, { data: l }, { data: m }, { data: v }, { data: f }, photos] = await Promise.all([
     supabase.from("businesses").select("*").eq("id", id).maybeSingle(),
     supabase.from("tasks").select("*").eq("business_id", id).order("due_on").order("created_at"),
     supabase.from("client_links").select("last_opened_at").eq("business_id", id).maybeSingle(),
     supabase.rpc("client_access", { p_business: id }),
     supabase.from("invites").select("id,email,expires_at,used_at").eq("business_id", id).order("created_at"),
+    supabase.rpc("space_form_get", { p_business: id }),
+    salonPhotos(supabase, id),
   ]);
   const biz = b as Business | null;
   if (!biz) notFound();
+  const form = f as SalonForm | null; // null until migration 0008 is applied
+  const w = formText[lang];
+  const answered = form ? QUESTIONS.filter((q) => form.answers[q.key]) : [];
   const opened = (l as { last_opened_at: string | null } | null)?.last_opened_at;
   const day = (iso: string) => shortDate(parisDate(iso), x.locale);
   const now = new Date().toISOString();
@@ -73,6 +80,22 @@ export default async function Client({ params }: PageProps<"/admin/clients/[id]"
           </div>
           <div className="stack" style={{ gap: 18 }}>
             <Access lang={lang} name={biz.name} businessId={biz.id} origin={origin} members={(m ?? []) as Member[]} invites={invites} opened={opened ? day(opened) : null} />
+            {form ? (
+              <details className="card" open={form.sent}>
+                <summary><h2>{w.adminForm}</h2></summary>
+                {form.sent ? null : <p className="small muted">{answered.length ? w.adminDraft : w.adminWaiting}</p>}
+                <dl className="ans">{answered.map((q) => <div key={q.key}><dt>{q.label[lang]}</dt><dd>{form.answers[q.key]}</dd></div>)}</dl>
+              </details>
+            ) : null}
+            {photos.total ? (
+              <details className="card">
+                <summary><h2>{w.adminPhotos} <span className="cnt">{photos.total}</span></h2></summary>
+                <div className="sp-pics">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {photos.items.map((p) => <a key={p.path} href={p.url} target="_blank" rel="noreferrer"><img src={p.url} alt="" loading="lazy" /></a>)}
+                </div>
+              </details>
+            ) : null}
             <form action={planThisMonth} className="card stack">
               <input type="hidden" name="business_id" value={biz.id} />
               <button className="btn">{x.planMonth}</button>

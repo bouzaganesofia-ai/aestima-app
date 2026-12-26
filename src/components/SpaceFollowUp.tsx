@@ -4,13 +4,15 @@ import { useState } from "react";
 import { clientName } from "@/lib/catalog";
 import { dayLabel, monthLabel, shortDate } from "@/lib/dates";
 import { taskText } from "@/lib/task-text";
+import { formText } from "@/lib/salon-form";
 import type { Lang, SpaceTask } from "@/lib/types";
 import { Late, NowCard } from "./NowCard";
 
 export type FollowTab = "now" | "you" | "past";
 
-export function SpaceFollowUp({ tab, setTab, open, past, homework, lang, today, busy, approve, toggle, ask }: {
+export function SpaceFollowUp({ tab, setTab, open, past, homework, lang, today, busy, approve, toggle, ask, onForm, onPhotos }: {
   tab: FollowTab; setTab: (t: FollowTab) => void; open: SpaceTask[]; past: SpaceTask[]; homework: SpaceTask[]; lang: Lang; today: string; busy: boolean;
+  onForm?: () => void; onPhotos?: () => void; // open the salon form and the photo page
   approve: (k: SpaceTask) => void; toggle: (k: SpaceTask, done: boolean) => void; ask: (text: string, after: () => void) => void;
 }) {
   const x = taskText[lang];
@@ -61,10 +63,13 @@ export function SpaceFollowUp({ tab, setTab, open, past, homework, lang, today, 
             <>
               <h2 className="bhd">{x.yourPart}</h2>
               <div className="hw">
-                {homework.map((k) => (
+                {homework.map((k) => k.code === "c_form" && onForm && k.status !== "done" ? (
+                  <button key={k.id} type="button" className="hw-go" onClick={onForm}><span>{clientName(k, lang)}</span><b>{formText[lang].openForm} ›</b></button>
+                ) : (
                   <label key={k.id}>
                     <input type="checkbox" checked={k.status === "done"} disabled={busy} onChange={(e) => toggle(k, e.target.checked)} />
                     <span>{clientName(k, lang)}{k.client_note ? <small>{k.client_note}</small> : null}</span>
+                    {k.code === "c_photos" && onPhotos && k.status !== "done" ? <button type="button" className="hw-in" onClick={onPhotos}>{formText[lang].openPhotos} ›</button> : null}
                   </label>
                 ))}
               </div>

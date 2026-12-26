@@ -16,24 +16,28 @@ const task = (i: number, b: string | null, what: { code: string } | { title: str
   id: `demo-t${i}`, business_id: b, code: null, title: null, client_note: null, owner: "aestima", status,
   due_on: due === null ? null : addDays(T0, due), original_due_on: null, delay_reason: null, hours: 1,
   needs_approval: false, visible: true, requested_by_client: false, approved_by_client: false,
+  spent_min: 0, timer_started_at: null,
   done_at: status === "done" && due !== null ? `${addDays(T0, due)}T10:00:00Z` : null, updated_at: "demo", ...what, ...extra,
 });
 const TASKS: Row[] = [
   task(1, B1, { code: "content" }, "review", 2, { hours: 2.5, needs_approval: true }),
-  task(2, B1, { code: "gbp" }, "doing", 1, { hours: 3 }),
+  task(2, B1, { code: "gbp" }, "doing", 1, { hours: 3, spent_min: 40 }),
   task(3, B1, { code: "shoot" }, "todo", 6, { hours: 3, original_due_on: addDays(T0, 2), delay_reason: "photos" }),
   task(4, B1, { code: "report" }, "todo", 9, { hours: 0.75 }),
   task(5, B1, { title: "Affiche pour la vitrine" }, "todo", null, { requested_by_client: true }),
   task(6, B1, { code: "c_photos" }, "todo", 3, { owner: "client", hours: 0 }),
+  task(15, B1, { code: "c_form" }, "todo", 2, { owner: "client", hours: 0 }),
   task(7, B1, { code: "c_access" }, "done", -20, { owner: "client", hours: 0 }),
-  task(8, B1, { code: "onboard" }, "done", -21, { hours: 2 }),
-  task(9, B1, { code: "style" }, "done", -18, { approved_by_client: true }),
-  task(10, B1, { code: "story" }, "done", -5, { hours: 0.5 }),
+  task(8, B1, { code: "onboard" }, "done", -21, { hours: 2, spent_min: 95 }),
+  task(9, B1, { code: "style" }, "done", -18, { spent_min: 50, approved_by_client: true }),
+  task(10, B1, { code: "story" }, "done", -5, { hours: 0.5, spent_min: 22 }),
   task(11, "demo-0002-barber", { code: "story" }, "todo", -1, { hours: 0.5 }),
   task(12, "demo-0003-nails", { code: "reviews" }, "todo", 0, { hours: 0.25 }),
   task(13, "demo-0004-studio", { code: "bot" }, "waiting", 4, { hours: 3 }),
   task(14, null, { title: "Contenu @aestima.agency de la semaine" }, "todo", 3, { hours: 1.5 }),
 ];
+
+const DEMO_PHOTOS = DEMO_CONTENT.map(([, , file]) => file).filter((f) => f.endsWith(".jpg")).slice(0, 6);
 
 const DB: Record<string, Row[]> = {
   tasks: TASKS,
@@ -130,9 +134,16 @@ export function demoClient(role: "owner" | "admin") {
       if (t === "businesses" && role === "owner") return new Query("businesses").eq("id", B1);
       return new Query(t);
     },
+    storage: {
+      from: () => ({
+        list: async (folder: string) => ({ data: folder === B1 ? DEMO_PHOTOS.map((name) => ({ name })) : [], error: null }),
+        createSignedUrls: async (paths: string[]) => ({ data: paths.map((path) => ({ path, signedUrl: `/espace/content/fr/${path.split("/").pop()}` })), error: null }),
+      }),
+    },
     rpc: async (fn: string, args?: Row) => ({
       data: fn === "space_get" ? demoSpace(String(args?.p_business ?? B1))
         : fn === "client_access" ? (args?.p_business === B1 ? [{ user_id: "demo-owner", email: "camille@exemple.fr", last_sign_in_at: `${addDays(T0, -1)}T09:00:00Z` }] : [])
+        : fn === "space_form_get" ? { business_id: String(args?.p_business ?? B1), answers: {}, sent: false }
         : fn === "create_invite" ? "exemple"
         : fn === "invite_info" ? { email: "camille@exemple.fr", salon: "sofiabk" }
         : null,

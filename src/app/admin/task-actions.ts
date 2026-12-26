@@ -19,12 +19,20 @@ function clean(p: TaskPatch): TaskPatch {
   if (p.client_note !== undefined) out.client_note = p.client_note?.trim().slice(0, 500) || null;
   if (typeof p.visible === "boolean") out.visible = p.visible;
   if (typeof p.hours === "number" && p.hours >= 0 && p.hours <= 200) out.hours = p.hours;
+  if (typeof p.spent_min === "number" && p.spent_min >= 0 && p.spent_min <= 60000) out.spent_min = Math.round(p.spent_min);
   return out;
 }
 
 export async function updateTask(id: string, patch: TaskPatch) {
   const { supabase } = await requireAdmin();
   const { error } = await supabase.from("tasks").update(clean(patch)).eq("id", String(id));
+  if (error) throw new Error(error.message);
+  refresh();
+}
+
+export async function taskTimer(id: string, on: boolean) {
+  const { supabase } = await requireAdmin();
+  const { error } = await supabase.rpc("task_timer", { p_task: String(id), p_on: on === true });
   if (error) throw new Error(error.message);
   refresh();
 }

@@ -15,6 +15,10 @@ export async function taskAction(id: string, action: "approve" | "check" | "unch
   await call("space_task", { p_task: id, p_action: action });
 }
 
+export async function saveForm(answers: Record<string, string>, send: boolean) {
+  await call("space_form", { p_answers: answers, p_send: send });
+}
+
 export async function requestTask(text: string) {
   await call("space_request", { p_text: text });
 }
