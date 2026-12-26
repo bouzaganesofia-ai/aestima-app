@@ -36,6 +36,7 @@ export const CATALOG: Record<string, Entry> = {
   audit: { every: "quarter", packs: ALL, hours: 0.5, week: 0, from: 3, name: { fr: "Refaire l’audit des 10 points", en: "Redo the 10-point audit" }, client: { fr: "Audit de votre visibilité", en: "Your visibility audit" } },
   report: { every: "month", packs: ALL, hours: 0.75, week: 3, name: { fr: "Rapport du mois et message vocal", en: "Monthly report and voice message" }, client: { fr: "Rapport du mois", en: "Monthly report" } },
   // The client's own small actions
+  c_form: { every: "once", packs: ALL, hours: 0, week: 0, owner: "client", name: { fr: "Remplir la fiche du salon", en: "Fill in the salon form" }, client: { fr: "Remplir votre fiche salon", en: "Fill in your salon form" } },
   c_access: { every: "once", packs: ALL, hours: 0, week: 0, owner: "client", name: { fr: "Donner l’accès Instagram et Google", en: "Give Instagram and Google access" } },
   c_photos: { every: "once", packs: MID, hours: 0, week: 0, owner: "client", name: { fr: "Envoyer 10 photos de vos réalisations", en: "Send 10 photos of your work" } },
   c_bio: { every: "once", packs: ALL, hours: 0, week: 1, owner: "client", name: { fr: "Mettre le lien de réservation dans la bio", en: "Put the booking link in your bio" } },

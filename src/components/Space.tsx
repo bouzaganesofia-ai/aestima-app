@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { contentAction, requestTask, taskAction } from "@/app/app/actions";
+import { contentAction, requestTask, saveForm, taskAction } from "@/app/app/actions";
 import { signOut } from "@/app/login/actions";
 import { clientName } from "@/lib/catalog";
 import { shortDate } from "@/lib/dates";
@@ -12,8 +12,13 @@ import { still } from "./Media";
 import { SpaceContent, Strip } from "./SpaceContent";
 import { SpaceFollowUp, type FollowTab } from "./SpaceFollowUp";
 import { NowCard } from "./NowCard";
+import { SpaceForm } from "./SpaceForm";
+import { SpacePhotos } from "./SpacePhotos";
+import type { LiveConfig } from "./Live";
+import type { Photos } from "@/lib/photos";
+import { formText, type SalonForm } from "@/lib/salon-form";
 
-type Tab = "home" | "content" | "track" | "more";
+type Tab = "home" | "content" | "track" | "more" | "form" | "photos";
 export type Run = (job: () => Promise<void>, after?: () => void) => void;
 export type SpaceWords = { kind: Record<ContentKind, string>; changePlaceholder: string; send: string; yourRequest: string };
 
@@ -31,7 +36,7 @@ const Icon = ({ k }: { k: keyof typeof ICONS }) => <svg viewBox="0 0 24 24" aria
 
 // The client's app, behind her own login. With `sample` nothing is saved: sample page, and Aestima's preview of a client.
 // Phone: photo header and a sheet. Computer: menu on the photo, content in a panel.
-export function Space({ data: saved, sample, account, lang, today, path, words }: { data: SpaceData; sample?: boolean; account?: string; lang: Lang; today: string; path: string; words: SpaceWords }) {
+export function Space({ data: saved, form: savedForm, photos, config, sample, account, lang, today, path, words }: { data: SpaceData; form?: SalonForm | null; photos?: Photos; config: LiveConfig; sample?: boolean; account?: string; lang: Lang; today: string; path: string; words: SpaceWords }) {
   const x = taskText[lang];
   const [tab, setTab] = useState<Tab>("home");
   const [follow, setFollow] = useState<FollowTab>("now");
@@ -46,6 +51,9 @@ export function Space({ data: saved, sample, account, lang, today, path, words }
     setLocal(saved);
   }
   const data = sample ? local : saved;
+  const [localForm, setLocalForm] = useState<SalonForm | null>(null); // sample only
+  const form = localForm ?? savedForm;
+  const w = formText[lang];
   const setTask = (id: string, change: Partial<SpaceTask>) => sample && setLocal((d) => ({ ...d, tasks: d.tasks.map((k) => (k.id === id ? { ...k, ...change } : k)) }));
 
   const run: Run = (job, after) => {
@@ -71,6 +79,7 @@ export function Space({ data: saved, sample, account, lang, today, path, words }
   const past = ours.filter((k) => k.status === "done" && k.done_on).sort((a, b) => b.done_on!.localeCompare(a.done_on!));
   const homework = data.tasks.filter((k) => k.owner === "client");
   const part = homework.filter((k) => k.status !== "done");
+  const others = part.filter((k) => !(form && k.code === "c_form")); // the form has its own card
   const review = open.filter((k) => k.status === "review");
   // What goes out next comes first, anything already late comes last
   const waiting = data.content.filter((c) => c.status === "pending");
@@ -82,7 +91,7 @@ export function Space({ data: saved, sample, account, lang, today, path, words }
   const initials = data.business.name.split(/\s+/).map((p) => p[0] ?? "").join("").slice(0, 2).toUpperCase();
   const approve = (k: SpaceTask) => run(() => taskAction(k.id, "approve"), () => setTask(k.id, { status: "done", done_on: today, approved_by_client: true }));
 
-  const tabs: [Tab, string][] = [["home", x.cHome], ["content", x.tabContent], ["track", x.followUp], ["more", x.cMore]];
+  const tabs: [Tab & keyof typeof ICONS, string][] = [["home", x.cHome], ["content", x.tabContent], ["track", x.followUp], ["more", x.cMore]];
 
   const openPost = (id: string) => { go("content"); setPost(id); };
 
@@ -100,7 +109,7 @@ export function Space({ data: saved, sample, account, lang, today, path, words }
         </div>
         <nav className="sp-nav" aria-label={x.nav}>
           {tabs.map(([k, label]) => (
-            <button key={k} type="button" aria-current={tab === k ? "page" : undefined} onClick={() => go(k)}><Icon k={k} />{label}</button>
+            <button key={k} type="button" aria-current={(tab === "form" || tab === "photos" ? "more" : tab) === k ? "page" : undefined} onClick={() => go(k)}><Icon k={k} />{label}</button>
           ))}
         </nav>
       </aside>
@@ -124,10 +133,16 @@ export function Space({ data: saved, sample, account, lang, today, path, words }
               </button>
             ) : null}
             {review.map((k) => <NowCard key={k.id} task={k} lang={lang} today={today} busy={busy} onApprove={() => approve(k)} slim />)}
-            {part.length ? (
+            {form && !form.sent ? (
+              <button type="button" className="sp-row sp-part" onClick={() => go("form")}>
+                <span className="pi"><Icon k="content" /></span>
+                <span><b>{w.card}</b><small>{w.cardSub}</small></span><i aria-hidden>›</i>
+              </button>
+            ) : null}
+            {others.length ? (
               <button type="button" className="sp-row sp-part" onClick={() => go("track", "you")}>
                 <span className="pi"><Icon k="track" /></span>
-                <span><b>{x.partCard(part.length)}</b><small>{clientName(part[0], lang)}</small></span><i aria-hidden>›</i>
+                <span><b>{x.partCard(others.length)}</b><small>{clientName(others[0], lang)}</small></span><i aria-hidden>›</i>
               </button>
             ) : null}
             {current ? (
@@ -163,6 +178,7 @@ export function Space({ data: saved, sample, account, lang, today, path, words }
 
         {tab === "track" ? (
           <SpaceFollowUp
+            onForm={form ? () => go("form") : undefined} onPhotos={photos ? () => go("photos") : undefined}
             tab={follow} setTab={setFollow} open={open} past={past} homework={homework} lang={lang} today={today} busy={busy} approve={approve}
             toggle={(k, done) => run(() => taskAction(k.id, done ? "check" : "uncheck"), () => setTask(k.id, { status: done ? "done" : "todo" }))}
             ask={(text, after) => run(() => requestTask(text), () => {
@@ -172,10 +188,23 @@ export function Space({ data: saved, sample, account, lang, today, path, words }
           />
         ) : null}
 
+        {tab === "form" && form ? (
+          <SpaceForm form={form} lang={lang} busy={busy} save={(answers, send, after) => run(() => saveForm(answers, send), () => {
+            if (sample) setLocalForm({ ...form, answers, sent: form.sent || send });
+            const task = send && homework.find((k) => k.code === "c_form");
+            if (task) setTask(task.id, { status: "done", done_on: today });
+            after();
+          })} />
+        ) : null}
+
+        {tab === "photos" && photos ? <SpacePhotos photos={photos} folder={form?.business_id ?? ""} config={config} sample={sample} lang={lang} /> : null}
+
         {tab === "more" ? (
           <>
             <h1>{x.cMore}</h1>
             <a className="sp-row" href={INSTAGRAM} target="_blank" rel="noreferrer"><span className="pi"><Icon k="chat" /></span><span><b>{x.help}</b><small>{x.moreWrite}</small></span><i aria-hidden>›</i></a>
+            {form ? <button type="button" className="sp-row" onClick={() => go("form")}><span className="pi"><Icon k="track" /></span><span><b>{w.more}</b><small>{w.moreSub}</small></span><i aria-hidden>›</i></button> : null}
+            {photos ? <button type="button" className="sp-row" onClick={() => go("photos")}><span className="pi"><Icon k="content" /></span><span><b>{w.morePhotos}</b><small>{w.morePhotosSub}</small></span><i aria-hidden>›</i></button> : null}
             <button type="button" className="sp-row" onClick={() => go("track", "you")}><span className="pi"><Icon k="track" /></span><span><b>{x.moreAsk}</b><small>{x.moreAskSub}</small></span><i aria-hidden>›</i></button>
             <button type="button" className="sp-row" onClick={() => go("track", "past")}><span className="pi"><Icon k="content" /></span><span><b>{x.moreHistory}</b><small>{x.moreHistorySub}</small></span><i aria-hidden>›</i></button>
             <div className="sp-set"><span>{x.language}</span><LangToggle lang={lang} path={path} /></div>

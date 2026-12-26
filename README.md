@@ -35,6 +35,12 @@ approve posts or ask for changes. The Aestima team manages every client from the
 
 Salons read and answer only through `space_get`, `space_task`, `space_request` and `space_content`, which find the salon from the signed-in person. They cannot read `tasks`, `content_items`, `client_links`, `payments` or `invites` directly. Hours, payments and hidden tasks are never returned. One email belongs to one salon.
 
+## Real time, salon form and photos (migration 0008)
+- Each Aestima task has a timer in Tycoon. `task_timer` keeps one timer running at a time, and finishing a task stops it. "Temps réel" compares real and planned hours, by job and by salon.
+- The salon fills in one form (`salon_forms`, questions in `src/lib/salon-form.ts`) through `space_form`. Sending it closes the "Remplir la fiche du salon" task.
+- Photos go from the salon's phone straight to the private storage bucket `salon-photos`, in a folder named after the salon (300 photos at most). Each salon reaches only its own folder.
+- Before 0008 is applied, the app hides these three features and works as before.
+
 ## Demo vs live
 In demo mode the salon space (`/app`) shows the final client demo of December 21 from `public/espace/index.html` (Accueil, Agenda, Contenu, Suivi, Plus) with sample data. The client page has its own, more premium layout on real data, without Agenda until bookings are connected. Tycoon (`/admin`) and the salon's space (`/s/demo-0001-lumiere`) use the app's own pages.
 

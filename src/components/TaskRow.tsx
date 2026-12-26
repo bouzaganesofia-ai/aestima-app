@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { deleteTask, updateTask } from "@/app/admin/task-actions";
+import { deleteTask, taskTimer, updateTask } from "@/app/admin/task-actions";
 import { adminName } from "@/lib/catalog";
 import { addDays, dayLabel, daysBetween, parisDate } from "@/lib/dates";
 import { taskText } from "@/lib/task-text";
+import { Timer } from "./Timer";
 import type { DelayReason, Lang, Task, TaskPatch, TaskStatus } from "@/lib/types";
 
 export function TaskRow({ task, client, lang, today }: { task: Task; client?: string; lang: Lang; today: string }) {
@@ -41,11 +42,20 @@ export function TaskRow({ task, client, lang, today }: { task: Task; client?: st
     save({ status: "done" });
   };
 
+  const clock = (on: boolean) => {
+    setError(false);
+    start(async () => {
+      try { await taskTimer(task.id, on); } catch { setError(true); }
+    });
+  };
+
   const submit = (f: FormData) => {
     const due = String(f.get("due_on") || "") || null;
     const patch: TaskPatch = { status: f.get("status") as TaskStatus, due_on: due, hours: Number(f.get("hours")) || 0 };
     const title = String(f.get("title") ?? "").trim();
     if (title && title !== name) patch.title = title;
+    const spent = Number(f.get("spent_min"));
+    if (f.has("spent_min") && spent !== t.spent_min) patch.spent_min = spent;
     if (t.business_id) {
       patch.client_note = String(f.get("client_note") ?? "");
       patch.visible = f.get("visible") === "on";
@@ -66,6 +76,7 @@ export function TaskRow({ task, client, lang, today }: { task: Task; client?: st
           {client ? <>{client} · </> : null}
           {done && t.done_at ? `${x.doneOn} ${dayLabel(parisDate(t.done_at), x.locale)}` : t.due_on ? <span className={late ? "bad" : undefined}>{dayLabel(t.due_on, x.locale)}</span> : x.setDate}
           {t.hours > 0 ? ` · ${Number(t.hours).toLocaleString(x.locale)} h` : ""}
+          {t.spent_min ? ` · ${x.spent(t.spent_min)}` : ""}
         </p>
         <div className="row tags">
           {!done && t.status !== "todo" ? <span className={`pill ${t.status}`}>{x.status[t.status]}</span> : null}
@@ -76,7 +87,7 @@ export function TaskRow({ task, client, lang, today }: { task: Task; client?: st
         {error ? <p className="small bad" role="alert">{x.taskError}</p> : null}
       </div>
       <div className="ta">
-        {isAestima && t.status === "todo" ? <button type="button" className="btn ghost sm" onClick={() => save({ status: "doing" })}>{x.start}</button> : null}
+        {isAestima && !done && t.spent_min !== undefined ? <Timer since={t.timer_started_at ?? null} startLabel={x.timerStart} stopLabel={x.timerStop} onToggle={clock} /> : isAestima && t.status === "todo" ? <button type="button" className="btn ghost sm" onClick={() => save({ status: "doing" })}>{x.start}</button> : null}
         {!done && t.due_on ? (
           <button type="button" className="btn ghost sm" onClick={() => save({ due_on: addDays(late ? today : t.due_on!, 2) })}>{x.plus2}</button>
         ) : null}
@@ -99,6 +110,7 @@ export function TaskRow({ task, client, lang, today }: { task: Task; client?: st
             ) : null}
             <label>{x.hours}<input name="hours" type="number" min="0" max="200" step="0.25" defaultValue={t.hours} /></label>
           </div>
+          {isAestima && t.spent_min !== undefined ? <label>{x.spentMin}<input name="spent_min" type="number" min="0" max="60000" step="1" defaultValue={t.spent_min} /></label> : null}
           {t.business_id ? (
             <>
               <label>{x.clientNote}<textarea name="client_note" rows={2} maxLength={500} defaultValue={t.client_note ?? ""} /></label>

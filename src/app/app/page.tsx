@@ -5,6 +5,8 @@ import { Espace } from "@/components/Espace";
 import { Header } from "@/components/Header";
 import { Live } from "@/components/Live";
 import { Space } from "@/components/Space";
+import { salonPhotos } from "@/lib/photos";
+import type { SalonForm } from "@/lib/salon-form";
 import { demoMode, liveConfig } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/session";
 import { getI18n } from "@/lib/i18n";
@@ -24,9 +26,12 @@ export default async function OwnerHome({ searchParams }: PageProps<"/app">) {
   if (isAdmin && !client) redirect("/admin");
   if (demoMode && !client) return <Espace lang={lang} />;
 
-  const { data, error } = await supabase.rpc("space_get", client ? { p_business: client } : {});
+  const who = client ? { p_business: client } : {};
+  const [{ data, error }, { data: f }] = await Promise.all([supabase.rpc("space_get", who), supabase.rpc("space_form_get", who)]);
   if (error) throw new Error(error.message);
   const space = data as SpaceData | null;
+  const form = f as SalonForm | null; // null until migration 0008 is applied
+  const photos = form ? await salonPhotos(supabase, form.business_id) : undefined;
   const path = client ? `/app?b=${client}` : "/app";
   const x = taskText[lang];
 
@@ -42,7 +47,7 @@ export default async function OwnerHome({ searchParams }: PageProps<"/app">) {
     <main className="wrap sp">
       <Live config={liveConfig} channelName={space.channel} />
       {client ? <p className="sp-pre">{x.previewNote} <Link href={`/admin/clients/${client}`}>{x.back}</Link></p> : null}
-      <Space data={space} sample={Boolean(client)} account={client ? undefined : user.email} lang={lang} today={parisToday()} path={path} words={{ kind: t.kind, changePlaceholder: t.changePlaceholder, send: t.send, yourRequest: t.yourRequest }} />
+      <Space data={space} form={form} photos={photos} config={liveConfig} sample={Boolean(client)} account={client ? undefined : user.email} lang={lang} today={parisToday()} path={path} words={{ kind: t.kind, changePlaceholder: t.changePlaceholder, send: t.send, yourRequest: t.yourRequest }} />
     </main>
   );
 }
